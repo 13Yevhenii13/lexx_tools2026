@@ -294,7 +294,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <h1>Опціони: основи</h1>
   <p class="lead">Що таке опціони call і put, хто що отримує, як виглядають графіки виплат і де прибуток обмежений, а де ні.</p>
   <nav class="toc" aria-label="Зміст уроку">
-    <a href="#s1">1. Що таке опціон</a><a href="#s2">2. Опціон call</a><a href="#s3">3. Опціон put</a><a href="#s4">4. Графіки виплат</a><a href="#s5">5. Шпаргалка</a><a href="#s6">6. Практика</a><a href="#s7">Тест</a>
+    <a href="#s1">1. Що таке опціон</a><a href="#s2">2. Опціон call</a><a href="#s3">3. Опціон put</a><a href="#s4">4. Графіки виплат</a><a href="#s5">5. Шпаргалка</a><a href="#s5b">6. Коли торгувати</a><a href="#s6">7. Практика</a><a href="#s7">Тест</a>
   </nav>
 </header>
 <nav class="stickynav" aria-label="Зміст уроку"><div class="snav" id="snav"></div><div class="progress" aria-hidden="true"><i id="prog"></i></div></nav>
@@ -389,8 +389,27 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="tip">Чому put «обмежений»? Ціна акції не може впасти нижче $0. Тому найбільше, що можна виграти на купівлі put (і втратити на продажі put), — це страйк мінус премія.</div>
 </section>
 
-<section class="part" id="s6">
+<section class="part" id="s5b">
   <span class="num">Розділ 6</span>
+  <h2>Коли можна торгувати опціонами</h2>
+  <p>Опціони на американські акції торгуються в <b>основну сесію: 9:30–16:00 за Нью-Йорком</b> (за Києвом зазвичай 16:30–23:00). Опціони на деякі великі ETF — до <b>16:15</b>.</p>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Сесія (час Нью-Йорка)</th><th>Що торгується</th></tr></thead>
+      <tbody>
+        <tr><td><b>9:30–16:00</b><br><small>основна сесія</small></td><td>Опціони на всі акції</td></tr>
+        <tr><td><b>9:30–16:15</b></td><td>Опціони на окремі великі ETF</td></tr>
+        <tr><td><b>7:30–9:25</b><br><small>премаркет, з 19.10.2026</small></td><td>Лише 29 найліквідніших акцій і ETF на біржі Cboe: AAPL, NVDA, TSLA, AMZN, META, MSFT, SPY, QQQ, IWM та інші</td></tr>
+        <tr><td><b>16:00–16:15</b><br><small>після закриття</small></td><td>Ті самі акції зі списку Cboe</td></tr>
+        <tr><td><b>Майже цілодобово</b></td><td>Опціони на індекси Cboe: SPX, VIX, XSP, RUT</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tip"><b>Важливо.</b> Акції торгуються в премаркеті з 4:00, а опціони на більшість із них — ні: до 9:30 опціон купити не вийде. У розширені сесії — тільки лімітні ордери, і не кожен брокер дає до них доступ. У день експірації опціони на акції торгуються до 16:00 (для акцій зі списку Cboe — до 16:15).</div>
+</section>
+
+<section class="part" id="s6">
+  <span class="num">Розділ 7</span>
   <h2>Практика</h2>
   <div class="card">
     <span class="kicker">Гра · яку позицію обрати?</span>
