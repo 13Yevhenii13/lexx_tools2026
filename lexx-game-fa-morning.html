@@ -337,6 +337,23 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .lessons div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.92rem}
 .lessons div b{display:block;color:var(--ink);margin-bottom:4px}
 .final{font:800 1.2rem var(--body);color:var(--ink);text-align:center;padding:14px;border-radius:14px;background:var(--accent-soft)}
+
+/* Режим презентації: один слайд на екран */
+.slidebar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.slidebar .in{width:100%;max-width:860px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.slidebar button{font:800 .95rem var(--body);padding:11px 18px;border-radius:999px;border:0;cursor:pointer;background:var(--brand);color:#fff}
+.slidebar button.prev{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.slidebar button:disabled{opacity:.35;cursor:default}
+.slidebar .ctr{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.slidebar .ctr b{font:700 .82rem var(--mono);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.slidebar .bar{width:100%;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.slidebar .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.wrap{padding-bottom:110px!important}
+.board{top:calc(env(safe-area-inset-top,0px) + 50px)}
+.slide-hide{display:none!important}
+.nc.solo{border-width:2px}
+.nc.solo p.hl{font-size:1.15rem}
+@media (max-width:560px){.slidebar button{padding:10px 14px;font-size:.88rem}}
 </style>
 </head>
 <body>
@@ -351,7 +368,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <a href="#s0">Правила</a><a href="#s1">Раунд 1. Новинний потік</a><a href="#s2">Раунд 2. Чекали vs отримали</a><a href="#s3">Раунд 3. Ранок трейдера</a><a href="#s4">Підсумки</a>
   </nav>
 </header>
-<nav class="stickynav" aria-label="Зміст гри"><div class="snav" id="snav"></div><div class="progress" aria-hidden="true"><i id="prog"></i></div></nav>
+<nav class="stickynav" aria-label="Розділи гри"><div class="snav" id="snav"></div><i id="prog" hidden></i></nav>
 
 <div class="board" id="board">
   <div class="team t1"><input id="n1" value="Команда 1" aria-label="Назва команди 1"><b class="pts" id="p1">0</b><div class="pm"><button data-t="1" data-d="1" aria-label="Плюс бал команді 1">+1</button><button data-t="1" data-d="-1" aria-label="Мінус бал команді 1">−1</button></div></div>
@@ -368,6 +385,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <li>Усі новини <b>реальні</b>, з жовтня–листопада 2026. Реакцію акції приховано: її відкриває ведучий після відповідей обох команд.</li>
     <li>Спершу кожен думає <b>сам</b> (30 секунд), потім команда узгоджує одну відповідь і обирає її кнопкою.</li>
     <li>«Ріст» чи «Падіння» рахуємо за ціною закриття дня реакції відносно попереднього закриття.</li>
+    <li>Ведучий перемикає завдання кнопками «Далі / Назад» унизу або стрілками ← → на клавіатурі. Наступне завдання не видно, доки його не відкрито.</li>
   </ol>
   <div class="card">
     <span class="kicker">Як нараховуються бали</span>
@@ -433,6 +451,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </section>
 
 </div>
+
+<nav class="slidebar" aria-label="Перемикання завдань"><div class="in">
+  <button class="prev" id="prevS" type="button">← Назад</button>
+  <div class="ctr"><b id="ctrS">1 / 1</b><div class="bar"><i id="barS"></i></div></div>
+  <button id="nextS" type="button">Далі →</button>
+</div></nav>
 
 <script>
 const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
@@ -645,26 +669,49 @@ function finalTest(F){
   $('#draw').addEventListener('click', () => { const free = $$('.dk').map((d,i) => d.classList.contains('used') ? -1 : i).filter(i => i >= 0); if (free.length) show(free[Math.floor(Math.random()*free.length)]) });
 
   names(); r2n();
+
+  /* ---------- режим презентації ---------- */
+  const hero = $('header.hero');
+  const secs = ['#s0','#s1','#s2','#s3','#s4'].map(x => $(x));
+  const SL = [{sec:0, hero:1, t:'Правила'}];
+  SL.push({sec:1, intro:1, t:'Раунд 1 · вступ'});
+  R1.forEach((n,i) => SL.push({sec:1, card:'#h'+i, t:`Раунд 1 · новина ${i+1} з ${R1.length}`}));
+  SL.push({sec:2, intro:1, t:'Раунд 2 · вступ'});
+  R2.forEach((r,i) => SL.push({sec:2, card:'#q'+i, t:`Раунд 2 · звіт ${i+1}: ${r.tk}`}));
+  SL.push({sec:3, all:1, t:'Раунд 3 · ранок трейдера'});
+  SL.push({sec:4, all:1, t:'Підсумки'});
+  const TABS = [['Правила',0],['Раунд 1',1],['Раунд 2',2],['Раунд 3',3],['Підсумки',4]];
+  $('#snav').innerHTML = TABS.map(t => `<a href="#" data-s="${t[1]}">${t[0]}</a>`).join('');
+  let cur = Math.min(SL.length-1, Math.max(0, +(store.get('lxg_slide')||0)));
+  function go(i){
+    cur = Math.min(SL.length-1, Math.max(0, i)); store.set('lxg_slide', cur);
+    const sl = SL[cur];
+    hero.classList.toggle('slide-hide', !sl.hero);
+    secs.forEach((sec,k) => sec.classList.toggle('slide-hide', k !== sl.sec));
+    const sec = secs[sl.sec];
+    sec.querySelectorAll(':scope > p, :scope > .tip').forEach(e => e.classList.toggle('slide-hide', !(sl.intro || sl.all || sl.hero)));
+    sec.querySelectorAll('.news > .nc').forEach(c => { const on = !!sl.card && c.matches(sl.card); c.classList.toggle('slide-hide', !on); c.classList.toggle('solo', on) });
+    $('#prevS').disabled = cur === 0; $('#nextS').disabled = cur === SL.length-1;
+    $('#ctrS').textContent = `${cur+1} / ${SL.length} · ${sl.t}`;
+    $('#barS').style.width = ((cur+1)/SL.length*100) + '%';
+    $$('#snav a').forEach(a => a.classList.toggle('on', +a.dataset.s === sl.sec));
+    scrollTo(0,0);
+  }
+  $('#prevS').addEventListener('click', () => go(cur-1));
+  $('#nextS').addEventListener('click', () => go(cur+1));
+  $$('#snav a, header.hero .toc a').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const k = a.dataset.s != null ? +a.dataset.s : secs.findIndex(x => '#'+x.id === a.getAttribute('href'));
+    go(SL.findIndex(x => x.sec === k));
+  }));
+  addEventListener('keydown', e => {
+    if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(cur+1) }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur-1) }
+  });
+  go(cur);
   $$('#n1,#n2').forEach(x => x.addEventListener('input', r2n));
 })();
 </script>
-<script>
-(function(){
-  var nav = document.getElementById('snav'), src = document.querySelectorAll('header.hero .toc a');
-  if (!nav || !src.length) return;
-  nav.innerHTML = Array.prototype.map.call(src, function(a){ return '<a href="' + a.getAttribute('href') + '">' + a.textContent + '</a>' }).join('');
-  var links = Array.prototype.slice.call(nav.querySelectorAll('a')), secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')) });
-  function spy(){
-    var y = 90, cur = -1;
-    secs.forEach(function(s, i){ if (s && s.getBoundingClientRect().top <= y) cur = i });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
-    links.forEach(function(a, i){ a.classList.toggle('on', i === cur) });
-    var on = links[cur];
-    if (on){ var l = on.offsetLeft, r = l + on.offsetWidth; if (l < nav.scrollLeft || r > nav.scrollLeft + nav.clientWidth) nav.scrollTo({left: l - 16, behavior: 'smooth'}) }
-  }
-  addEventListener('scroll', spy, {passive:true}); spy();
-})();
-</script>
-
 </body>
 </html>
