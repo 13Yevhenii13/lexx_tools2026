@@ -118,12 +118,14 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:10
 <div class="main" id="mainArea"></div>
 
 <div class="footer">
-  Добірка single-stock ETF на популярні акції США від провідних провайдерів (Direxion, GraniteShares, T-Rex, Tradr, Defiance, YieldMax). Список не вичерпний: нові фонди регулярно запускаються, а малі — закриваються. Розмір фонду (AUM) — орієнтовний, на момент оновлення бази; малі фонди (< $100 млн) часто мають широкий спред — перевіряйте ліквідність у терміналі перед угодою. Не є інвестиційною рекомендацією.
+  Добірка single-stock ETF на популярні акції США від провідних провайдерів (Direxion, GraniteShares, ProShares, Leverage Shares, T-Rex, Tradr, Defiance, Volatility Shares, YieldMax). Список не вичерпний: нові фонди регулярно запускаються, а малі — закриваються. Розмір фонду (AUM) — орієнтовний, на момент оновлення бази; малі фонди (< $100 млн) часто мають широкий спред — перевіряйте ліквідність у терміналі перед угодою. Не є інвестиційною рекомендацією. · Оновлено: 14.12.2026 (додано ANT — Anthropic і SPCX — SpaceX). Наступна перевірка — березень 2027.
 </div>
 
 <script>
 let DB = {
  stocks:[
+  {ticker:'ANT',  name:'Anthropic PBC',                 sector:'AI / LLM (Claude)'},
+  {ticker:'SPCX', name:'Space Exploration Technologies (SpaceX)', sector:'Space / Satellite Internet'},
   {ticker:'NVDA', name:'NVIDIA Corporation',            sector:'Semiconductors / AI'},
   {ticker:'TSLA', name:'Tesla, Inc.',                   sector:'Electric Vehicles'},
   {ticker:'AAPL', name:'Apple Inc.',                    sector:'Technology / Consumer'},
@@ -173,6 +175,36 @@ let DB = {
   {ticker:'ORCL', name:'Oracle Corporation',            sector:'Cloud / Database'},
  ],
  etfs:[
+  // ── ANT (Anthropic, IPO на Nasdaq 19.11.2026) ──
+  {u:'ANT',ticker:'ANUU', name:'Leverage Shares 2X Long Anthropic Daily ETF', p:'Leverage Shares', type:'bull',lev:'2x', vol:78180000, desc:'Прагне дати 2x від денної зміни ANT. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANTO', name:'Direxion Daily Anthropic Bull 2X ETF', p:'Direxion', type:'bull',lev:'2x', vol:20000000, desc:'Прагне дати 2x від денної зміни ANT. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANTU', name:'ProShares Ultra Anthropic', p:'ProShares', type:'bull',lev:'2x', vol:20000000, desc:'Прагне дати 2x від денної зміни ANT. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANTC', name:'Defiance 2x ANT Long Daily ETF', p:'Defiance', type:'bull',lev:'2x', vol:20000000, desc:'Прагне дати 2x від денної зміни ANT. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'AIL', name:'GraniteShares 2x Long Anthropic Daily ETF', p:'GraniteShares', type:'bull',lev:'2x', vol:20000000, desc:'Прагне дати 2x від денної зміни ANT. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANTT', name:'Tradr 2X Long Anthropic Daily ETF', p:'Tradr', type:'bull',lev:'2x', vol:20000000, desc:'Прагне дати 2x від денної зміни ANT. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'CLAU', name:'T-REX 2X Long Anthropic Daily Target ETF', p:'T-Rex', type:'bull',lev:'2x', vol:20000000, desc:'Прагне дати 2x від денної зміни ANT. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ATHX', name:'Volatility Shares 2x Anthropic ETF', p:'Volatility Shares', type:'bull',lev:'2x', vol:20000000, desc:'Прагне дати 2x від денної зміни ANT. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANDD', name:'Leverage Shares 2X Short Anthropic Daily ETF', p:'Leverage Shares', type:'bear',lev:'-2x', vol:50430000, desc:'Зворотний ETF: прагне дати -2x від денної зміни ANT — росте, коли ANT падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANTD', name:'Direxion Daily Anthropic Bear 2X ETF', p:'Direxion', type:'bear',lev:'-2x', vol:10000000, desc:'Зворотний ETF: прагне дати -2x від денної зміни ANT — росте, коли ANT падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANTY', name:'ProShares UltraShort Anthropic', p:'ProShares', type:'bear',lev:'-2x', vol:10000000, desc:'Зворотний ETF: прагне дати -2x від денної зміни ANT — росте, коли ANT падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANTQ', name:'Defiance 2x ANT Short Daily ETF', p:'Defiance', type:'bear',lev:'-2x', vol:10000000, desc:'Зворотний ETF: прагне дати -2x від денної зміни ANT — росте, коли ANT падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANS', name:'GraniteShares 2x Short Anthropic Daily ETF', p:'GraniteShares', type:'bear',lev:'-2x', vol:10000000, desc:'Зворотний ETF: прагне дати -2x від денної зміни ANT — росте, коли ANT падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANTZ', name:'Tradr 2X Short Anthropic Daily ETF', p:'Tradr', type:'bear',lev:'-2x', vol:10000000, desc:'Зворотний ETF: прагне дати -2x від денної зміни ANT — росте, коли ANT падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'ANSS', name:'Leverage Shares 1X Short Anthropic Daily ETF', p:'Leverage Shares', type:'bear',lev:'-1x', vol:15290000, desc:'Зворотний ETF: прагне дати -1x від денної зміни ANT — росте, коли ANT падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів. Новий фонд: торгується з 23.11.2026.'},
+  {u:'ANT',ticker:'YANT', name:'YieldMax ANT Option Income Strategy ETF', p:'YieldMax', type:'cc',lev:'1x', vol:5000000, desc:'Опціонна income-стратегія на ANT: продаж опціонів дає високі, але нестабільні виплати. Зростання ANT фонд отримує лише частково, а падіння — майже повністю. Новий фонд: торгується з 24.11.2026.'},
+  // ── SPCX (SpaceX, IPO 12.06.2026) ──
+  {u:'SPCX',ticker:'SPCH', name:'Leverage Shares 2X Long SPCX Daily ETF', p:'Leverage Shares', type:'bull',lev:'2x', vol:337100000, desc:'Прагне дати 2x від денної зміни SPCX. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі.'},
+  {u:'SPCX',ticker:'LOFF', name:'Direxion Daily SpaceX Bull 2X ETF', p:'Direxion', type:'bull',lev:'2x', vol:87500000, desc:'Прагне дати 2x від денної зміни SPCX. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі.'},
+  {u:'SPCX',ticker:'SPCF', name:'ProShares Ultra SpaceX', p:'ProShares', type:'bull',lev:'2x', vol:77400000, desc:'Прагне дати 2x від денної зміни SPCX. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі.'},
+  {u:'SPCX',ticker:'SPCU', name:'Defiance Daily Target 2X Long SpaceX ETF', p:'Defiance', type:'bull',lev:'2x', vol:49300000, desc:'Прагне дати 2x від денної зміни SPCX. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі.'},
+  {u:'SPCX',ticker:'SPAX', name:'T-REX 2X Long SpaceX Daily Target ETF', p:'T-Rex', type:'bull',lev:'2x', vol:47900000, desc:'Прагне дати 2x від денної зміни SPCX. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі.'},
+  {u:'SPCX',ticker:'SPAL', name:'GraniteShares 2x Long SpaceX Daily ETF', p:'GraniteShares', type:'bull',lev:'2x', vol:28500000, desc:'Прагне дати 2x від денної зміни SPCX. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі.'},
+  {u:'SPCX',ticker:'SPCM', name:'Tradr 2X Long SpaceX Daily ETF', p:'Tradr', type:'bull',lev:'2x', vol:19700000, desc:'Прагне дати 2x від денної зміни SPCX. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі.'},
+  {u:'SPCX',ticker:'SSPC', name:'Leverage Shares 2X Short SPCX Daily ETF', p:'Leverage Shares', type:'bear',lev:'-2x', vol:38200000, desc:'Зворотний ETF: прагне дати -2x від денної зміни SPCX — росте, коли SPCX падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів.'},
+  {u:'SPCX',ticker:'SNK', name:'GraniteShares 2x Short SpaceX Daily ETF', p:'GraniteShares', type:'bear',lev:'-2x', vol:8000000, desc:'Зворотний ETF: прагне дати -2x від денної зміни SPCX — росте, коли SPCX падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів.'},
+  {u:'SPCX',ticker:'SPCG', name:'Tradr 2X Short SpaceX Daily ETF', p:'Tradr', type:'bear',lev:'-2x', vol:5000000, desc:'Зворотний ETF: прагне дати -2x від денної зміни SPCX — росте, коли SPCX падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів.'},
+  {u:'SPCX',ticker:'SPCQ', name:'Defiance Daily Target 2X Short SpaceX ETF', p:'Defiance', type:'bear',lev:'-2x', vol:1300000, desc:'Зворотний ETF: прагне дати -2x від денної зміни SPCX — росте, коли SPCX падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів.'},
+  {u:'SPCX',ticker:'DSPC', name:'Leverage Shares 1X Short SPCX Daily ETF', p:'Leverage Shares', type:'bear',lev:'-1x', vol:1000000, desc:'Зворотний ETF: прагне дати -1x від денної зміни SPCX — росте, коли SPCX падає. Плече скидається щодня; інструмент для хеджу або короткої ставки на один-кілька днів.'},
   // ── NVDA ──
   {u:'NVDA',ticker:'NVDL', name:'GraniteShares 2x Long NVDA Daily ETF', p:'GraniteShares', type:'bull',lev:'2x', vol:3830000000, desc:'Прагне дати 2x від денної зміни NVDA. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі.'},
   {u:'NVDA',ticker:'NVDU', name:'Direxion Daily NVDA Bull 2X ETF', p:'Direxion', type:'bull',lev:'2x', vol:530260000, desc:'Прагне дати 2x від денної зміни NVDA. Плече скидається щодня, тож на горизонті понад один день результат відхиляється від 2x (volatility decay). Для короткострокової торгівлі.'},
@@ -421,7 +453,7 @@ function render(){
   if(!html){
     html=`<div class="empty"><div class="empty-icon">🔍</div>
       <div class="empty-txt">${curS?'ETF для "'+curS+'" не знайдено':'Нічого не знайдено'}</div>
-      <div class="empty-sub">${curS?'Спробуй: NVDA TSLA AAPL AMZN MSFT GOOGL META COIN AMD MSTR PLTR MARA…':'Введи тікер у поле пошуку'}</div></div>`;
+      <div class="empty-sub">${curS?'Спробуй: ANT SPCX NVDA TSLA AAPL AMZN MSFT GOOGL META COIN AMD MSTR PLTR MARA…':'Введи тікер у поле пошуку'}</div></div>`;
     ri.textContent='';
   } else {
     ri.textContent=curS?`Знайдено ${totalE} ETF для ${curS}`:`Показано ${stocks.length} акцій · ${totalE} ETF`;
