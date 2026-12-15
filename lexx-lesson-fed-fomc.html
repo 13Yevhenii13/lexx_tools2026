@@ -305,7 +305,7 @@ footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);paddi
 <section class="part" id="s3">
   <span class="num">Розділ 3</span>
   <h2>Засідання FOMC: що і коли виходить</h2>
-  <p>FOMC збирається <span class="term">8 разів на рік</span>, приблизно раз на 6 тижнів; за потреби — позачергово. Розклад на рік вперед публікується на сайті federalreserve.gov. Результат засідання — <span class="term">цільовий діапазон ставки федеральних фондів</span> <span class="en">(federal funds target range)</span>, наприклад «3,75–4,00%». Це ставка, за якою банки позичають один одному на одну ніч, і вона впливає на всі інші ставки в економіці.</p>
+  <p>FOMC збирається <span class="term">8 разів на рік</span>, приблизно раз на 6 тижнів; за потреби — позачергово. Розклад на рік вперед публікується на сайті federalreserve.gov. Виняток — 2027 рік: засідань з рішенням по ставці буде 7. Грудневе засідання перенесли на 16–17 листопада, а 26–27 жовтня FOMC обговорюватиме лише стратегію, без рішення по ставці. Результат засідання — <span class="term">цільовий діапазон ставки федеральних фондів</span> <span class="en">(federal funds target range)</span>, наприклад «4,00–4,25%». Це ставка, за якою банки позичають один одному на одну ніч, і вона впливає на всі інші ставки в економіці.</p>
   <h3>Як ухвалюється рішення</h3>
   <ol class="steps">
     <li><b>Підготовка.</b> Економісти ФРС і резервних банків готують аналіз; за 2 тижні виходить Beige Book.</li>
@@ -319,7 +319,7 @@ footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);paddi
     <div class="tl">
       <div class="tli"><span class="t">14:00</span><p><b>Statement</b> — коротка заява: рішення по ставці, оцінка економіки, хто голосував «проти» <span class="en">(dissent)</span>. Ринок реагує за секунди. Зазвичай це 21:00 за Києвом.</p></div>
       <div class="tli"><span class="t">14:30</span><p><b>Пресконференція голови ФРС.</b> Відповіді на питання журналістів часто рухають ринок сильніше, ніж сама заява.</p></div>
-      <div class="tli"><span class="t">4 рази/рік</span><p><b>SEP і dot plot</b> — прогнози членів FOMC щодо ставки, інфляції і ВВП. Виходять разом із заявою на засіданнях у березні, червні, вересні та грудні.</p></div>
+      <div class="tli"><span class="t">4 рази/рік</span><p><b>SEP і dot plot</b> — прогнози членів FOMC щодо ставки, інфляції і ВВП. Виходять разом із заявою на засіданнях у березні, червні, вересні та грудні. У 2027 році останні прогнози року вийдуть у листопаді, бо грудневе засідання перенесено.</p></div>
       <div class="tli"><span class="t">+3 тижні</span><p><b>Minutes</b> — протокол засідання з деталями дискусії. Теж може рухати ринок.</p></div>
     </div>
   </div>
@@ -340,21 +340,21 @@ footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);paddi
 <section class="part" id="s3a">
   <span class="num">Розділ 4</span>
   <h2>Ставка федеральних фондів: як рішення ФРС доходить до кожного</h2>
-  <p><span class="term">Ставка федеральних фондів</span> <span class="en">(federal funds rate)</span> — ставка, за якою банки позичають один одному гроші зі своїх рахунків у ФРС на одну ніч. FOMC встановлює не одне число, а <span class="term">цільовий діапазон</span> шириною 0,25%, наприклад 3,75–4,00%. Фактичну середню ставку (EFFR) щодня публікує ФРБ Нью-Йорка.</p>
+  <p><span class="term">Ставка федеральних фондів</span> <span class="en">(federal funds rate)</span> — ставка, за якою банки позичають один одному гроші зі своїх рахунків у ФРС на одну ніч. FOMC встановлює не одне число, а <span class="term">цільовий діапазон</span> шириною 0,25%, наприклад 4,00–4,25% (діапазон після засідання 9 грудня 2026 року). Фактичну середню ставку (EFFR) щодня публікує ФРБ Нью-Йорка.</p>
   <div class="simple"><span class="kicker">Простими словами</span>Це «ціна грошей на одну ніч» для банків. Якщо банкам дорожче позичати, вони дорожче кредитують і вас. Тому зміна цієї ставки ланцюжком доходить до всієї економіки.</div>
   <div class="card">
     <span class="kicker">Інтерактив · посунь повзунок</span>
     <label for="ffr" class="segl">Верхня межа ставки ФРС: <b id="ffrVal" style="color:var(--ink)"></b></label>
-    <input type="range" id="ffr" min="0.25" max="6" step="0.25" value="4">
+    <input type="range" id="ffr" min="0.25" max="6" step="0.25" value="4.25">
     <div class="chain" id="chain"></div>
     <p class="verdict" id="chainNote"></p>
     <p style="font-size:.85rem;color:var(--muted)">Prime rate у США за традицією дорівнює верхній межі ставки ФРС + 3 п.п. Іпотека більше залежить від дохідності 10-річних облігацій, але рухається в той самий бік.</p>
   </div>
   <div class="card">
     <span class="kicker">Перевір себе</span>
-    <div class="q" data-a="1"><h3>Ставка ФРС — 3,75–4,00%. Яка базова ставка (prime rate) для клієнтів банків?</h3>
-      <div class="opts"><button class="opt">4,00%</button><button class="opt">7,00%</button><button class="opt">0,25%</button></div>
-      <div class="fb" hidden>Prime rate = верхня межа ставки ФРС (4,00%) + 3 п.п. = 7,00%. Від неї рахують ставки за кредитами бізнесу і кредитними картками.</div></div>
+    <div class="q" data-a="1"><h3>Ставка ФРС — 4,00–4,25%. Яка базова ставка (prime rate) для клієнтів банків?</h3>
+      <div class="opts"><button class="opt">4,25%</button><button class="opt">7,25%</button><button class="opt">0,25%</button></div>
+      <div class="fb" hidden>Prime rate = верхня межа ставки ФРС (4,25%) + 3 п.п. = 7,25%. Від неї рахують ставки за кредитами бізнесу і кредитними картками.</div></div>
     <div class="q" data-a="0"><h3>Хто позичає за ставкою федеральних фондів?</h3>
       <div class="opts"><button class="opt">Банки — один одному на одну ніч</button><button class="opt">Уряд США — у населення</button><button class="opt">Компанії — у ФРС</button></div>
       <div class="fb" hidden>Це міжбанківська ставка «овернайт». Але через неї ФРС впливає на всі інші ставки в економіці.</div></div>
@@ -487,7 +487,7 @@ footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);paddi
     <div class="gl"><b>ФРС (Fed)</b><small>Федеральна резервна система, центральний банк США.</small></div>
     <div class="gl"><b>Подвійний мандат</b><small>Дві головні цілі ФРС: стабільні ціни (інфляція 2%) і максимальна зайнятість.</small></div>
     <div class="gl"><b>Рада керуючих</b><small>7 членів, строк 14 років; керує системою ФРС.</small></div>
-    <div class="gl"><b>FOMC</b><small>Комітет з 12 голосами, що ухвалює рішення про ставку; 8 засідань на рік.</small></div>
+    <div class="gl"><b>FOMC</b><small>Комітет з 12 голосами, що ухвалює рішення про ставку; 8 засідань на рік (у 2027 — 7 з рішенням по ставці).</small></div>
     <div class="gl"><b>Federal funds rate</b><small>Ставка овернайт між банками; FOMC задає її цільовий діапазон.</small></div>
     <div class="gl"><b>Prime rate</b><small>Базова ставка банків для клієнтів = верхня межа ставки ФРС + 3 п.п.</small></div>
     <div class="gl"><b>IORB</b><small>Відсоток, який ФРС платить банкам на резерви; головний інструмент утримання ставки.</small></div>
@@ -513,7 +513,7 @@ footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);paddi
   <div class="score"><span>Твій результат</span><b id="finalScore">0 / 10</b><button class="btn" id="finalReset">Пройти ще раз</button></div>
 </section>
 
-<footer>LEXX International · Теоретичний курс «Трейдери на всю голову». Матеріал перевірено в листопаді 2026 року. Поточну ставку і розклад засідань дивись на federalreserve.gov, очікування ринку — у CME FedWatch.</footer>
+<footer>LEXX International · Теоретичний курс «Трейдери на всю голову». Матеріал перевірено в грудні 2026 року. Поточну ставку і розклад засідань дивись на federalreserve.gov, очікування ринку — у CME FedWatch.</footer>
 </div>
 
 <script>
@@ -634,7 +634,9 @@ footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);paddi
     ['2025-08',4.50,null],
     ['2025-12',3.75,'Три зниження восени 2025 — до 3,50–3,75%.'],
     ['2026-08',3.75,null],
-    ['2026-09',4.00,'Перше підвищення з липня 2023 — до 3,75–4,00%.']
+    ['2026-09',4.00,'16 вересня 2026: перше підвищення з липня 2023 — до 3,75–4,00%.'],
+    ['2026-11',4.00,null],
+    ['2026-12',4.25,'9 грудня 2026: друге підвищення за рік — до 4,00–4,25% (голосування 12:0).']
   ];
   let chartSel = -1;
   function chart(){
@@ -647,7 +649,7 @@ footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);paddi
     for (let g = 0; g <= 6; g++) s += `<line x1="${L}" x2="${W-Rr}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${Y(g)+4}" text-anchor="end">${g}%</text>`;
     for (let yr = 2008; yr <= 2026; yr += (W < 520 ? 4 : 2)) s += `<text x="${X(yr)}" y="${H-12}" text-anchor="middle">${yr}</text>`;
     let d = R.map((p,i) => `${i?'L':'M'}${X(t(p[0]))},${Y(p[1])}`).join(' ');
-    d += ` L${X(2026.85)},${Y(R[R.length-1][1])}`;
+    d += ` L${X(2027.05)},${Y(R[R.length-1][1])}`;
     s += `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>`;
     R.forEach((p,i) => { if (!p[2]) return; s += `<g class="ev" data-i="${i}" tabindex="0" role="button" aria-label="${p[0]}"><circle cx="${X(t(p[0]))}" cy="${Y(p[1])}" r="14" fill="transparent"/><circle cx="${X(t(p[0]))}" cy="${Y(p[1])}" r="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/></g>` });
     $('#chart').innerHTML = s;
@@ -662,7 +664,7 @@ footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);paddi
   // ===== transmission chain =====
   const fmtP = v => v.toFixed(2).replace('.',',') + '%';
   function chain(){
-    const u = +$('#ffr').value, l = u - 0.25, base = 4;
+    const u = +$('#ffr').value, l = u - 0.25, base = 4.25;
     const dir = u > base ? 'up' : u < base ? 'down' : 'flat', arr = u > base ? '↑' : u < base ? '↓' : '';
     $('#ffrVal').textContent = `${fmtP(l)}–${fmtP(u)}`;
     const items = [
@@ -674,7 +676,7 @@ footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);paddi
       ['Інфляція', `<span class="${u>base?'down':u<base?'up':'flat'}">${u>base?'↓ сповільнюється':u<base?'↑ може прискоритись':'без змін'}</span>`, 'з лагом 6–18 місяців']
     ];
     $('#chain').innerHTML = items.map((x,i) => `<div class="link"><small>${i+1}. ${x[0]}</small><b>${x[1]}</b>${x[2]?`<small>${x[2]}</small>`:''}</div>`).join('');
-    $('#chainNote').textContent = u === base ? 'Посунь повзунок: зараз показано стартовий рівень 3,75–4,00%.' : `Порівняно зі стартовим рівнем 3,75–4,00% ставку ${u > base ? 'підвищено' : 'знижено'} на ${fmtP(Math.abs(u - base)).replace('%',' п.п.')}`;
+    $('#chainNote').textContent = u === base ? 'Посунь повзунок: зараз показано стартовий рівень 4,00–4,25%.' : `Порівняно зі стартовим рівнем 4,00–4,25% ставку ${u > base ? 'підвищено' : 'знижено'} на ${fmtP(Math.abs(u - base)).replace('%',' п.п.')}`;
   }
   $('#ffr').addEventListener('input', chain); chain();
 
