@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LEXX International — Интерактивный конспект · Раздел 5. Инструменты трейдера</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1A4D89;--deep:#123A69;--orange:#E1823B;--soft:#A9C1DE;--ink:#1E2633;--muted:#5B6678;--line:#DCE4EF;--bg:#F4F7FB;--ok:#2E8B57;--bad:#C0392B}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:Manrope,'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55}
+.top{background:var(--deep);color:#fff;padding:12px 20px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase;color:var(--soft)}
+.top h1{margin:0;font-size:18px;font-weight:800;line-height:1.3}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 26px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(18,58,105,.05)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--blue);color:#fff}
+.btn:hover{background:var(--deep)}.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.btn.ghost:hover{background:#EEF4FB}
+.btn.or{background:var(--orange)}.btn.or:hover{background:#C96E2B}
+.btn:focus-visible,.opt:focus-visible,.tab:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.muted{color:var(--muted)}
+.bar{height:6px;background:#E3EAF3;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--orange);width:0;transition:width .25s}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1.5px solid var(--line);background:#fff;color:var(--deep);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pane{display:none}.pane.on{display:block}
+.main-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;counter-reset:k}
+.main-list li{counter-increment:k;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 58px;position:relative;cursor:pointer}
+.main-list li::before{content:counter(k);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;display:grid;place-items:center}
+.main-list li.done{opacity:.55}.main-list li.done::before{content:'✓';background:var(--ok)}
+.hint{font-size:14px;color:var(--muted);margin:0 0 10px}
+.acc{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.acc>button{width:100%;text-align:left;background:none;border:0;font:inherit;font-weight:800;color:var(--deep);padding:14px 16px;cursor:pointer;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.acc>button .tag{font-size:12px;font-weight:800;color:var(--blue);background:#EEF4FB;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.acc>div{display:none;padding:0 16px 8px}.acc.open>div{display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.gal button{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;text-align:left;font:inherit;font-size:13px;color:var(--deep);font-weight:700}
+.gal img{width:100%;height:140px;object-fit:contain;background:#F7FAFD;border-radius:8px;display:block;margin-bottom:6px}
+.lb{position:fixed;inset:0;background:rgba(10,25,45,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;z-index:9}
+.lb.on{display:flex}.lb img{max-width:100%;max-height:78vh;background:#fff;border-radius:8px}
+.lb .cap{color:#fff;max-width:820px;margin-top:10px;font-size:14px;text-align:center}
+.lb .x{position:absolute;top:10px;right:14px;background:#fff;color:var(--deep)}
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.fc{width:100%;max-width:560px;min-height:220px;perspective:1000px;cursor:pointer;border:0;background:none;padding:0;font:inherit}
+.fc-in{position:relative;width:100%;min-height:220px;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.fc-f,.fc-b{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fc-f{background:var(--deep);color:#fff;font-size:26px;font-weight:800}
+.fc-b{background:#fff;border:2px solid var(--blue);color:var(--ink);font-size:18px;transform:rotateY(180deg)}
+.fc-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.next{margin-top:16px;padding:12px 16px;border-radius:12px;background:#FFF3E8;border-left:5px solid var(--orange);font-weight:700}
+@media (prefers-reduced-motion:reduce){.fc-in{transition:none}}
+</style></head>
+<body>
+<header class="top"><span class="brand">LEXX International</span><h1>Интерактивный конспект · Раздел 5. Инструменты трейдера</h1></header>
+<main class="wrap">
+<div class="tabs" role="tablist"><button class="tab" role="tab" data-p="p1" aria-selected="true">Главное</button><button class="tab" role="tab" data-p="p2" aria-selected="false">На пальцах</button><button class="tab" role="tab" data-p="p3" aria-selected="false">Правила LEXX</button><button class="tab" role="tab" data-p="p4" aria-selected="false">Схемы</button><button class="tab" role="tab" data-p="p5" aria-selected="false">Термины</button></div>
+<section class="pane on" id="p1">
+ <p class="hint">Главные мысли раздела. Отмечай пункт кликом, когда можешь объяснить его своими словами.</p>
+ <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="bar" style="flex:1"><i id="mprog"></i></div><span class="muted" id="mcount" style="font-size:14px;font-weight:700"></span></div>
+ <ol class="main-list" id="mainlist"></ol>
+ <div class="next">Дальше — итоги курса, итоговый тест и чек-лист перед каждой сделкой.</div>
+</section>
+<section class="pane" id="p2"><p class="hint">Все объяснения «На пальцах» из раздела. Нажми, чтобы раскрыть.</p><div class="acc"><button aria-expanded="false"><span>Представь поездку на машине в другой город</span><span class="tag">5.1</span></button><div><p style="margin:0 0 12px 0;font-size:16px;line-height:1.6;color:#1E2633;">Представь поездку на машине в другой город. Перед выездом ты проверяешь машину — это калькулятор. Смотришь прогноз погоды на день поездки — это трекер событий. Спрашиваешь у тех, кто ездил этим маршрутом много раз, как оно обычно бывает, — это бэктест. Но, в отличие от поездки, прошлые результаты на рынке ничего не гарантируют: они только показывают, чего ждать.</p></div></div><div class="acc"><button aria-expanded="false"><span>Опцион похож на билет с датой: после неё он недействителен, поэтому дату проверяют до покупки</span><span class="tag">5.2</span></button><div><p style="margin:0 0 12px 0;font-size:16px;line-height:1.6;color:#1E2633;">Опцион похож на билет с датой: после неё он недействителен, поэтому дату проверяют до покупки. Биржа похожа на магазин с основными часами работы и дежурным окошком до открытия и после закрытия. В окошке выбор меньше, а цены хуже. Но, в отличие от билета, опцион дешевеет каждый день, а не только в последний.</p></div></div><div class="acc"><button aria-expanded="false"><span>Размер позиции — это ставка в игре, где раундов много</span><span class="tag">5.3</span></button><div><p style="margin:0 0 12px 0;font-size:16px;line-height:1.6;color:#1E2633;">Размер позиции — это ставка в игре, где раундов много. Ставь столько, чтобы проигрыш не изменил ни твою жизнь, ни следующую ставку. Деньги на одну сделку — одна небольшая ставка: даже десять промахов подряд оставят тебя в игре. Но, в отличие от игры, ставку здесь считают заранее от максимального убытка, а не от желаемого выигрыша.</p></div></div></section>
+<section class="pane" id="p3"><p class="hint">Правила LEXX International из этого раздела.</p><div class="acc"><button aria-expanded="false"><span>В расширенные часы можно только закрывать существующие позиции, если это необходимо</span><span class="tag">5.2</span></button><div><p style="margin:0 0 12px 0;font-size:16px;line-height:1.6;color:#1E2633;">В расширенные часы можно только закрывать существующие позиции, если это необходимо. Новые позиции в расширенные часы не открываются.</p></div></div></section>
+<section class="pane" id="p4"><p class="hint">Схемы раздела. Нажми, чтобы увеличить.</p><div class="gal"><button data-src="img/scheme_27.png" data-cap="Схема 25. Путь сделки — Восемь шагов до кнопки. Не прошёл шаг — нет сделки."><img src="img/scheme_27.png" alt="Схема 25. Путь сделки — Восемь шагов до кнопки. Не прошёл шаг — нет сделки." loading="lazy">Схема 25. Путь сделки</button><button data-src="img/scheme_26.png" data-cap="Схема 26. Три уровня проверки — Калькулятор, трекер событий и бэктест — и комплект инструментов LEXX."><img src="img/scheme_26.png" alt="Схема 26. Три уровня проверки — Калькулятор, трекер событий и бэктест — и комплект инструментов LEXX." loading="lazy">Схема 26. Три уровня проверки</button><button data-src="img/scheme_29.png" data-cap="Схема 27. Торговый день по ET — Сессии и типичные окна событий. Окно чек-листа премаркета — до 9:30."><img src="img/scheme_29.png" alt="Схема 27. Торговый день по ET — Сессии и типичные окна событий. Окно чек-листа премаркета — до 9:30." loading="lazy">Схема 27. Торговый день по ET</button><button data-src="img/scheme_28.png" data-cap="Схема 28. Размер позиции — Сначала сколько можешь потерять, потом сколько купить."><img src="img/scheme_28.png" alt="Схема 28. Размер позиции — Сначала сколько можешь потерять, потом сколько купить." loading="lazy">Схема 28. Размер позиции</button><button data-src="img/scheme_30.png" data-cap="Схема 29. Лимиты риска — Четыре слоя: сделка, событие, портфель, день."><img src="img/scheme_30.png" alt="Схема 29. Лимиты риска — Четыре слоя: сделка, событие, портфель, день." loading="lazy">Схема 29. Лимиты риска</button></div></section>
+<section class="pane" id="p5"><p class="hint">Карточки терминов: нажми на карточку, чтобы увидеть значение.</p>
+ <div class="fc-wrap"><button class="fc" id="fc" aria-label="Перевернуть карточку"><div class="fc-in"><div class="fc-f" id="fcf"></div><div class="fc-b" id="fcb"></div></div></button>
+ <div class="fc-nav"><button class="btn ghost" id="fcp">← Назад</button><span class="muted" id="fcn" style="font-weight:700;min-width:70px;text-align:center"></span><button class="btn ghost" id="fcnx">Вперёд →</button><button class="btn or" id="fcs">Перемешать</button></div></div>
+</section>
+<div class="lb" id="lb" role="dialog" aria-modal="true"><button class="btn x" id="lbx">Закрыть ✕</button><img id="lbimg" alt=""><div class="cap" id="lbcap"></div></div>
+</main>
+<script>
+const D={"main": ["Три уровня проверки: калькулятор P/L — перед каждой сделкой, трекер событий — перед каждым отчётом, бэктест — прежде чем считать стратегию своей.", "Ордер на конструкцию — один комбинированный лимитный ордер от середины между Bid и Ask. Рыночный ордер — никогда.", "Ликвидность: открытый интерес на каждой ноге не меньше 500, спред Bid–Ask конструкции не больше 5–10%.", "Перед входом — календарь событий: отчёт или заседание ФРС внутри срока меняет всю сделку.", "Новые позиции открывают в основную сессию. В расширенные часы — только закрывать существующие, если это необходимо.", "Размер позиции считают от риска: 1–2% счёта на сделку (на старте 1%), событийная — половина, дневной лимит убытка — 3%, весь открытый риск портфеля — до 20–25%.", "План сделки записывают в журнал до входа, результат — после выхода."], "terms": [["0DTE", "Опцион, который истекает сегодня"], ["DTE", "Число дней до экспирации"], ["Curb session", "Вечерняя сессия Cboe: у индексных SPX — 16:15–17:00 ET; у 29 избранных опционов на акции и ETF (с 19.10.2026) — 16:00–16:15 ET"], ["GTH (Global Trading Hours)", "Ночная сессия Cboe для индексных опционов SPX: 20:15–9:25 ET. У избранных опционов на акции и ETF — своя утренняя сессия 7:30–9:25 ET (с 19.10.2026)"], ["Open Interest", "Число открытых контрактов на страйке"], ["Mid", "Середина между Bid и Ask; от неё выставляют лимитный ордер"], ["Risk/Reward Ratio", "Отношение риск/прибыль"], ["Win Rate", "Процент выигрышных сделок"], ["Max Loss", "Максимальный убыток"], ["Earnings", "Отчёт о прибылях компании (Earnings report)"], ["OCC", "Options Clearing Corporation — клиринговая организация, которая гарантирует исполнение контрактов"], ["ODD", "Options Disclosure Document — обязательный документ о рисках от OCC"]]};const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id===t.dataset.p))});
+const ml=$('#mainlist');let done=0;
+D.main.forEach(m=>{const li=document.createElement('li');li.textContent=m;li.onclick=()=>{li.classList.toggle('done');done=$$('.main-list li.done').length;$('#mprog').style.width=(done/D.main.length*100)+'%';$('#mcount').textContent=done+' из '+D.main.length};ml.appendChild(li)});
+$('#mcount').textContent='0 из '+D.main.length;
+$$('.acc>button').forEach(b=>b.onclick=()=>{const a=b.parentElement;a.classList.toggle('open');b.setAttribute('aria-expanded',a.classList.contains('open'))});
+const lb=$('#lb');
+$$('.gal button').forEach(b=>b.onclick=()=>{$('#lbimg').src=b.dataset.src;$('#lbimg').alt=b.dataset.cap;$('#lbcap').textContent=b.dataset.cap;lb.classList.add('on');$('#lbx').focus()});
+$('#lbx').onclick=()=>lb.classList.remove('on');lb.onclick=e=>{if(e.target===lb)lb.classList.remove('on')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+let order=D.terms.map((_,k)=>k),ci=0;const fc=$('#fc');
+function card(){const t=D.terms[order[ci]];fc.classList.remove('flip');$('#fcf').textContent=t[0];$('#fcb').textContent=t[1];$('#fcn').textContent=(ci+1)+' / '+D.terms.length}
+fc.onclick=()=>fc.classList.toggle('flip');
+$('#fcp').onclick=()=>{ci=(ci-1+order.length)%order.length;card()};$('#fcnx').onclick=()=>{ci=(ci+1)%order.length;card()};
+$('#fcs').onclick=()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}ci=0;card()};
+if(D.terms.length)card();
+</script>
+</body></html>

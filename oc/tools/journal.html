@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEXX International — Журнал сделок</title>
+<style>
+  :root{--navy:#0A2540;--accent:#1E88E5;--profit:#10B981;--loss:#EF4444;--warn:#B45309;--ink:#1F2937;--muted:#6B7280;--line:#D6DEE6;--bg:#EEF2F6;--in:#FFFBEB;--calc:#F3F4F6}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+  header.brand{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  header.brand .name{font-weight:600;letter-spacing:.08em}
+  header.brand .title{color:#C9D6E3;font-size:14px}
+  header.brand .ver{margin-left:auto;color:#8FA6BF;font-size:12px}
+  main{padding:20px 24px;max-width:1400px;margin:0 auto}
+  @media (max-width:700px){main{padding:12px}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:18px}
+  .panel h2{font-size:14px;font-weight:600;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--navy)}
+  .tabs{display:flex;border-bottom:1px solid var(--line);background:#fff;border-radius:6px 6px 0 0;overflow-x:auto}
+  .tabs button{border:0;background:none;padding:11px 16px;font:inherit;font-size:13.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .tabs button[aria-selected="true"]{color:var(--navy);font-weight:600;border-bottom-color:var(--accent)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .tiles div{padding:12px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .tiles .k{font-size:12px;color:var(--muted)} .tiles .v{font-size:20px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+  .v.profit{color:var(--profit)!important} .v.loss{color:var(--loss)!important} .v.warn{color:var(--warn)!important}
+  .tiles .s{font-size:11.5px;color:var(--muted)}
+  .actions{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;align-items:center}
+  button.act{border:1px solid var(--line);background:#fff;padding:7px 13px;border-radius:4px;font:inherit;font-size:13.5px;color:var(--navy);cursor:pointer}
+  button.act:hover{border-color:var(--accent)} button.act.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+  button.act.danger{color:#991B1B}
+  .tblwrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:500;font-size:12px;background:#FAFBFC;position:sticky;top:0}
+  td.num,th.num{text-align:right}
+  tbody tr.trade{cursor:pointer} tbody tr.trade:hover td{background:#F5F9FD}
+  .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px}
+  .pill.open{background:#DBEAFE;color:#1E40AF} .pill.closed{background:#E5E7EB;color:#374151}
+  .pill.bad{background:#FEE2E2;color:#991B1B} .pill.ok{background:#D1FAE5;color:#065F46}
+  .empty{padding:28px 16px;color:var(--muted);text-align:center}
+  dialog{border:1px solid var(--line);border-radius:8px;padding:0;max-width:980px;width:96vw}
+  dialog::backdrop{background:rgba(10,37,64,.45)}
+  .dlg-h{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:#fff;z-index:2}
+  .dlg-h b{color:var(--navy)} .dlg-h .x{margin-left:auto}
+  fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 16px}
+  legend{font-size:13px;font-weight:600;color:var(--navy);padding:0 6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .grid .wide{grid-column:1/-1}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+  input,select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:14px;color:var(--ink);background:var(--in)}
+  textarea{min-height:56px;resize:vertical}
+  .calc{background:var(--calc);padding:7px 9px;border-radius:4px;font-size:14px;min-height:34px;font-variant-numeric:tabular-nums}
+  .msgs{padding:0 16px}
+  .msg{font-size:13px;padding:7px 10px;border-radius:3px;margin:8px 0}
+  .msg.err{color:#991B1B;background:#FEE2E2;border-left:3px solid #B91C1C}
+  .msg.warn{color:#78350F;background:#FEF3C7;border-left:3px solid var(--warn)}
+  .note{font-size:12.5px;color:var(--muted);padding:0 16px 12px}
+  .inst{padding:6px 18px 16px;font-size:14px} .inst h3{font-size:14px;color:var(--navy);margin:16px 0 6px}
+  .lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding:14px 16px}
+  .lists textarea{min-height:200px;background:#fff;font-size:13px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header class="brand">
+  <span class="name">LEXX International</span>
+  <span class="title">Журнал сделок · курс «Торговля опционами»</span>
+  <span class="ver">данные хранятся только в этом браузере</span>
+</header>
+<main>
+  <div class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="j">Журнал</button>
+      <button role="tab" aria-selected="false" data-tab="s">Статистика</button>
+      <button role="tab" aria-selected="false" data-tab="i">Инструкция</button>
+      <button role="tab" aria-selected="false" data-tab="l">Справочники</button>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <section id="tab-j" class="panel">
+    <div class="actions">
+      <button class="act pri" id="bAdd">+ Новая сделка</button>
+      <button class="act" id="bExp">Экспорт CSV</button>
+      <button class="act" id="bImp">Импорт CSV</button>
+      <input type="file" id="fImp" accept=".csv,text/csv" class="hidden">
+      <button class="act" id="bEx">Добавить пример (TSLA)</button>
+      <button class="act danger" id="bClr">Очистить журнал</button>
+      <span class="note" id="cnt" style="padding:0"></span>
+    </div>
+    <div class="tblwrap"><table id="tbl"></table></div>
+    <p class="note">Клик по строке — открыть и дописать. Колонки «До входа» заполняются до открытия позиции, «После выхода» — после закрытия. CSV открывается в Excel и переносится в файл «Журнал сделок.xlsx» построчно.</p>
+  </section>
+
+  <section id="tab-s" class="panel hidden"><div id="stats"></div></section>
+  <section id="tab-i" class="panel hidden"><div class="inst" id="inst"></div></section>
+  <section id="tab-l" class="panel hidden">
+    <p class="note" style="padding-top:12px">Значения выпадающих списков, по одному в строке. Можно дополнять. Не удаляй значения, на которые уже ссылаются сделки — статистика по ним перестанет группироваться.</p>
+    <div class="lists" id="lists"></div>
+    <div class="actions"><button class="act pri" id="bLists">Сохранить справочники</button><button class="act" id="bListsReset">Вернуть исходные</button></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="frm">
+    <div class="dlg-h"><b id="dlgT">Сделка</b><button class="act danger" type="button" id="bDel">Удалить</button><button class="act x" value="cancel" formnovalidate>Закрыть</button><button class="act pri" type="button" id="bSave">Сохранить</button></div>
+    <div class="msgs" id="msgs"></div>
+    <fieldset><legend>До входа</legend><div class="grid" id="gPre"></div></fieldset>
+    <fieldset><legend>После выхода</legend><div class="grid" id="gPost"></div></fieldset>
+    <fieldset><legend>Расчётные (как серые колонки в Excel)</legend><div class="grid" id="gCalc"></div></fieldset>
+  </form>
+</dialog>
+
+<script>
+/*ENGINE-START*/
+const Jrnl = (() => {
+  const DEFAULT_LISTS = {
+    status: ['Открыта', 'Закрыта'],
+    construct: ['Bull Call Debit Spread', 'Bear Put Debit Spread', 'Bull Put Credit Spread', 'Bear Call Credit Spread', 'Iron Condor', 'Iron Butterfly', 'Long Straddle', 'Long Strangle', 'Calendar Spread', 'Long Call', 'Long Put'],
+    goal: ['Спекуляция (направление)', 'Доход (продажа премии)', 'Хедж портфеля', 'Игра на росте IV', 'Игра на падении IV', 'Движение без направления'],
+    approach: ['Нет события в сроке', 'А — выход до события', 'Б — удержание через событие', 'Кредитная перед событием'],
+    exitReason: ['Цель по прибыли (50%)', 'Цель по прибыли (75%+)', 'Стоп-лосс', '21 DTE — принудительно', 'Касание короткого страйка', 'Сломан тезис', 'Экспирация', 'Корректировка (ролл)', 'Другое'],
+    yesno: ['Да', 'Нет']
+  };
+  // 32 колонки — в том же порядке, что лист «Журнал» в xlsx
+  const FIELDS = [
+    { k: 'n', label: '№', type: 'int', phase: 'pre' },
+    { k: 'status', label: 'Статус', type: 'list', list: 'status', phase: 'pre' },
+    { k: 'dIn', label: 'Дата входа', type: 'date', phase: 'pre' },
+    { k: 'ticker', label: 'Тикер', type: 'text', phase: 'pre' },
+    { k: 'construct', label: 'Конструкция', type: 'list', list: 'construct', phase: 'pre' },
+    { k: 'goal', label: 'Цель сделки', type: 'list', list: 'goal', phase: 'pre' },
+    { k: 'thesis', label: 'Тезис (одним предложением)', type: 'long', phase: 'pre' },
+    { k: 'event', label: 'Событие внутри срока', type: 'list', list: 'yesno', phase: 'pre' },
+    { k: 'approach', label: 'Подход к событию', type: 'list', list: 'approach', phase: 'pre' },
+    { k: 'exp', label: 'Экспирация', type: 'date', phase: 'pre' },
+    { k: 'dte', label: 'DTE на входе', type: 'calc' },
+    { k: 'ivr', label: 'IV Rank', type: 'num', phase: 'pre' },
+    { k: 'ivp', label: 'IV Percentile', type: 'num', phase: 'pre' },
+    { k: 'vix', label: 'VIX', type: 'num', phase: 'pre' },
+    { k: 'strikes', label: 'Страйки', type: 'text', phase: 'pre' },
+    { k: 'qty', label: 'Контрактов', type: 'int', phase: 'pre' },
+    { k: 'prem', label: 'Дебет(−)/Кредит(+), $ на контракт', type: 'num', phase: 'pre' },
+    { k: 'maxP', label: 'Макс. прибыль, $', type: 'num', phase: 'pre' },
+    { k: 'maxL', label: 'Макс. убыток, $', type: 'num', phase: 'pre' },
+    { k: 'touch', label: 'Вер. касания короткого страйка, %', type: 'num', phase: 'pre' },
+    { k: 'acct', label: 'Размер счёта на входе, $', type: 'num', phase: 'pre' },
+    { k: 'risk', label: 'Риск % счёта', type: 'calc' },
+    { k: 'limitOk', label: 'Лимит 2% соблюдён', type: 'calc' },
+    { k: 'tgt', label: 'План: цель прибыли, $', type: 'num', phase: 'pre' },
+    { k: 'stop', label: 'План: стоп, $', type: 'num', phase: 'pre' },
+    { k: 'dOut', label: 'Дата выхода', type: 'date', phase: 'post' },
+    { k: 'days', label: 'Дней в позиции', type: 'calc' },
+    { k: 'result', label: 'Результат, $', type: 'num', phase: 'post' },
+    { k: 'r', label: 'R-multiple', type: 'calc' },
+    { k: 'exitReason', label: 'Причина выхода', type: 'list', list: 'exitReason', phase: 'post' },
+    { k: 'deviation', label: 'Отклонение от плана', type: 'list', list: 'yesno', phase: 'post' },
+    { k: 'lesson', label: 'Что сделал бы иначе', type: 'long', phase: 'post' }
+  ];
+  const LIMIT = 0.02;
+  function num(v) {
+    if (v === '' || v === null || v === undefined) return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    const s = String(v).trim().replace(/[\s $%]/g, '').replace('−', '-').replace(',', '.');
+    if (s === '' || !/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s)) return null;
+    return parseFloat(s);
+  }
+  function dayNum(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
+    if (!m) return null;
+    const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    const d = new Date(t);
+    if (d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+    return Math.round(t / 864e5);
+  }
+  function derive(row) {
+    const a = dayNum(row.dIn), e = dayNum(row.exp), o = dayNum(row.dOut);
+    const maxL = num(row.maxL), acct = num(row.acct), res = num(row.result);
+    const risk = (maxL !== null && acct !== null && acct > 0) ? maxL / acct : null;
+    return {
+      dte: (a !== null && e !== null) ? e - a : null,
+      risk,
+      limitOk: risk === null ? '' : (risk <= LIMIT ? 'Да' : 'НЕТ'),
+      days: (a !== null && o !== null) ? o - a : null,
+      r: (res !== null && maxL !== null && maxL > 0) ? res / maxL : null
+    };
+  }
+  function check(row) {
+    const err = [], warn = [], d = derive(row);
+    if (!String(row.ticker || '').trim()) err.push('Не указан тикер.');
+    if (row.dIn && dayNum(row.dIn) === null) err.push('Дата входа в неверном формате.');
+    if (row.exp && dayNum(row.exp) === null) err.push('Экспирация в неверном формате.');
+    if (row.dOut && dayNum(row.dOut) === null) err.push('Дата выхода в неверном формате.');
+    if (d.dte !== null && d.dte < 0) err.push('Экспирация раньше даты входа.');
+    if (d.days !== null && d.days < 0) err.push('Дата выхода раньше даты входа.');
+    const maxL = num(row.maxL);
+    if (maxL !== null && maxL <= 0) err.push('Макс. убыток вводится положительным числом.');
+    if (row.status === 'Закрыта' && num(row.result) === null) err.push('Сделка закрыта, но не указан результат.');
+    if (row.status === 'Закрыта' && !row.dOut) warn.push('Сделка закрыта, но нет даты выхода — «Дней в позиции» не посчитается.');
+    if (d.limitOk === 'НЕТ') warn.push('Риск ' + (d.risk * 100).toFixed(1) + '% счёта — выше лимита курса 2%.');
+    if (num(row.tgt) === null || num(row.stop) === null) warn.push('План не записан: нет цели по прибыли или стопа. Журнал работает, только если план заполнен ДО входа.');
+    if (d.dte !== null && d.dte >= 0 && d.dte < 21) warn.push('DTE на входе ' + d.dte + ' — меньше 21 дня: зона принудительного выхода по правилам курса.');
+    const credit = /Credit|Condor|Butterfly/.test(row.construct || '');
+    if (credit && num(row.touch) === null) warn.push('Для кредитной конструкции укажи вероятность касания короткого страйка (≈ 2 × дельта).');
+    if (row.event === 'Да' && (!row.approach || row.approach === 'Нет события в сроке')) warn.push('Событие внутри срока есть — выбери подход к событию.');
+    if (row.status === 'Закрыта' && !row.deviation) warn.push('Не отмечено, было ли отклонение от плана.');
+    return { err, warn };
+  }
+  const isClosed = r => r.status === 'Закрыта';
+  const hasTicker = r => String(r.ticker || '').trim() !== '';
+  const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+  function agg(rows) {
+    const c = rows.filter(isClosed);
+    const res = c.map(r => num(r.result)).filter(x => x !== null);
+    const R = c.map(r => derive(r).r).filter(x => x !== null);
+    const D = c.map(r => derive(r).days).filter(x => x !== null);
+    const wins = res.filter(x => x > 0).length;
+    return { n: c.length, winRate: c.length ? wins / c.length : null, sum: res.reduce((s, x) => s + x, 0), avgR: mean(R), avgDays: mean(D) };
+  }
+  function stats(rows) {
+    const c = rows.filter(isClosed);
+    const res = c.map(r => num(r.result)).filter(x => x !== null);
+    const winsArr = res.filter(x => x > 0), lossArr = res.filter(x => x < 0);
+    const sumW = winsArr.reduce((s, x) => s + x, 0), sumL = lossArr.reduce((s, x) => s + x, 0);
+    const sum = res.reduce((s, x) => s + x, 0);
+    const deviations = rows.filter(r => r.deviation === 'Да').length;
+    const a = agg(rows);
+    return {
+      total: rows.filter(hasTicker).length,
+      closed: c.length,
+      open: rows.filter(r => r.status === 'Открыта').length,
+      wins: winsArr.length, losses: lossArr.length,
+      winRate: c.length ? winsArr.length / c.length : null,
+      sum,
+      avgWin: winsArr.length ? sumW / winsArr.length : null,
+      avgLoss: lossArr.length ? sumL / lossArr.length : null,
+      expectancy: c.length ? sum / c.length : null,
+      profitFactor: lossArr.length ? sumW / Math.abs(sumL) : null,
+      avgR: c.length ? a.avgR : null,
+      avgDays: c.length ? a.avgDays : null,
+      limitViolations: rows.filter(r => derive(r).limitOk === 'НЕТ').length,
+      deviations,
+      deviationShare: c.length ? deviations / c.length : null,
+      sumOnPlan: c.filter(r => r.deviation === 'Нет').reduce((s, r) => s + (num(r.result) || 0), 0),
+      sumDeviated: c.filter(r => r.deviation === 'Да').reduce((s, r) => s + (num(r.result) || 0), 0)
+    };
+  }
+  function byKey(rows, key, values) { return values.map(v => Object.assign({ key: v }, agg(rows.filter(r => r[key] === v)))); }
+  const IV_BUCKETS = [
+    { key: 'Низкий (< 30)', test: x => x < 30 },
+    { key: 'Средний (30–50)', test: x => x >= 30 && x <= 50 },
+    { key: 'Высокий (> 50)', test: x => x > 50 }
+  ];
+  function byIV(rows) { return IV_BUCKETS.map(b => Object.assign({ key: b.key }, agg(rows.filter(r => { const x = num(r.ivr); return x !== null && b.test(x); })))); }
+  // CSV: разделитель «;» (Excel с русской локалью), BOM, расчётные колонки включены для чтения в Excel
+  function csvCell(v) { const s = v === null || v === undefined ? '' : String(v); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function toCSV(rows) {
+    const head = FIELDS.map(f => csvCell(f.label)).join(';');
+    const lines = rows.map(r => { const d = derive(r); return FIELDS.map(f => {
+      if (f.type === 'calc') { const v = d[f.k]; if (v === null || v === '') return ''; return f.k === 'risk' ? (v * 100).toFixed(2) + '%' : f.k === 'r' ? v.toFixed(2) : String(v); }
+      return csvCell(r[f.k]); }).join(';'); });
+    return '﻿' + [head].concat(lines).join('\r\n');
+  }
+  function parseCSV(text) {
+    text = String(text).replace(/^﻿/, '');
+    const firstLine = text.split(/\r?\n/)[0] || '';
+    const sep = (firstLine.split(';').length >= firstLine.split(',').length) ? ';' : ',';
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === sep) { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(c => c.trim() !== ''));
+  }
+  function normDate(s) {
+    s = String(s || '').trim(); if (!s) return '';
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    m = /^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(s); if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    return s;
+  }
+  function fromCSV(text) {
+    const t = parseCSV(text); if (!t.length) return [];
+    const head = t[0].map(h => h.trim());
+    const idx = {}; FIELDS.forEach(f => { const i = head.indexOf(f.label); if (i >= 0) idx[f.k] = i; });
+    if (idx.ticker === undefined) throw new Error('В CSV нет колонки «Тикер» — это не экспорт журнала LEXX.');
+    return t.slice(1).map(cells => { const r = {}; FIELDS.forEach(f => { if (f.type === 'calc' || idx[f.k] === undefined) return; let v = (cells[idx[f.k]] || '').trim();
+      if (f.type === 'date') v = normDate(v); else if (f.type === 'num' || f.type === 'int') { const x = num(v); v = x === null ? '' : x; } r[f.k] = v; }); return r; })
+      .filter(hasTicker);
+  }
+  const EXAMPLE = { n: 1, status: 'Закрыта', dIn: '2026-07-02', ticker: 'TSLA', construct: 'Bear Put Debit Spread', goal: 'Спекуляция (направление)',
+    thesis: 'После sell-the-news 2.07 на рекордных для II квартала поставках ожидаю продолжение снижения к $370 за месяц', event: 'Нет', approach: 'Нет события в сроке',
+    exp: '2026-08-21', ivr: 58, ivp: 62, vix: 16.15, strikes: '390/370', qty: 1, prem: -8, maxP: 1200, maxL: 800, touch: '', acct: 25000, tgt: 600, stop: 400,
+    dOut: '2026-07-23', result: 1100, exitReason: 'Цель по прибыли (75%+)', deviation: 'Нет',
+    lesson: 'В плане «событие внутри срока» отмечено «Нет» — это и была ошибка: отчёт 22.07 попадал в срок. Исход решил гэп на отчёте, а не тезис, а 6.07 позиция подходила близко к стопу. Перед входом — календарь событий (Раздел 5.2). И IV Rank 58 по матрице 4.1 указывал на кредитную конструкцию, а не дебетовый спред. Риск 3.2% счёта ($800 из $25 000) — выше лимита 2% (Раздел 5.3): на таком счёте спред 390/370 не проходит по размеру. Результат — расчётная оценка.' };
+  return { DEFAULT_LISTS, FIELDS, LIMIT, num, dayNum, derive, check, stats, byKey, byIV, toCSV, parseCSV, fromCSV, normDate, EXAMPLE };
+})();
+/*ENGINE-END*/
+
+(function () {
+  const $ = s => document.querySelector(s);
+  const KEY = 'lexx-journal-v1', KEYL = 'lexx-journal-lists-v1';
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  let rows = store.get(KEY, []);
+  let lists = Object.assign({}, Jrnl.DEFAULT_LISTS, store.get(KEYL, {}));
+  let editing = -1;
+  const fmt$ = v => v === null || v === undefined ? '—' : (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('ru-RU', { maximumFractionDigits: 0 });
+  const fmtP = v => v === null || v === undefined ? '—' : (v * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + '%';
+  const fmtN = (v, d) => v === null || v === undefined ? '—' : v.toLocaleString('ru-RU', { maximumFractionDigits: d });
+  const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cls = v => v === null ? '' : v > 0 ? 'profit' : v < 0 ? 'loss' : '';
+  function save() { store.set(KEY, rows); render(); }
+
+  function tiles() {
+    const s = Jrnl.stats(rows);
+    const t = [
+      ['Сделок', s.total, s.open + ' открыто · ' + s.closed + ' закрыто', ''],
+      ['Win rate', fmtP(s.winRate), 'планка 60–65%', s.winRate === null ? '' : s.winRate >= 0.6 ? 'profit' : 'warn'],
+      ['Итог', fmt$(s.closed ? s.sum : null), 'по закрытым', cls(s.closed ? s.sum : null)],
+      ['Expectancy', fmt$(s.expectancy), 'на сделку', cls(s.expectancy)],
+      ['Profit factor', fmtN(s.profitFactor, 2), 'ниже 1.2 — нет края', s.profitFactor === null ? '' : s.profitFactor >= 1.3 ? 'profit' : s.profitFactor < 1.2 ? 'loss' : 'warn'],
+      ['Средний R', fmtN(s.avgR, 2), 'результат / макс. убыток', cls(s.avgR)],
+      ['Нарушений 2%', s.limitViolations, 'должно быть 0', s.limitViolations ? 'loss' : 'profit']
+    ];
+    $('#tiles').innerHTML = t.map(x => `<div><div class="k">${x[0]}</div><div class="v ${x[3]}">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('');
+  }
+  function table() {
+    if (!rows.length) { $('#tbl').innerHTML = '<tbody><tr><td class="empty">Журнал пуст. Добавь первую сделку или пример закрытого кейса TSLA из курса.</td></tr></tbody>'; $('#cnt').textContent = ''; return; }
+    const head = '<thead><tr><th>№</th><th>Статус</th><th>Вход</th><th>Тикер</th><th>Конструкция</th><th>Страйки</th><th class="num">DTE</th><th class="num">IVR</th><th class="num">Макс. убыток</th><th class="num">Риск %</th><th>Лимит</th><th class="num">Дней</th><th class="num">Результат</th><th class="num">R</th><th>План</th></tr></thead>';
+    const body = rows.map((r, i) => { const d = Jrnl.derive(r); const res = Jrnl.num(r.result);
+      return `<tr class="trade" data-i="${i}"><td>${esc(r.n)}</td><td><span class="pill ${r.status === 'Закрыта' ? 'closed' : 'open'}">${esc(r.status || '—')}</span></td><td>${esc(r.dIn)}</td><td><b>${esc(r.ticker)}</b></td><td>${esc(r.construct)}</td><td>${esc(r.strikes)}</td><td class="num">${fmtN(d.dte, 0)}</td><td class="num">${fmtN(Jrnl.num(r.ivr), 0)}</td><td class="num">${fmt$(Jrnl.num(r.maxL))}</td><td class="num">${fmtP(d.risk)}</td><td>${d.limitOk ? `<span class="pill ${d.limitOk === 'Да' ? 'ok' : 'bad'}">${d.limitOk}</span>` : ''}</td><td class="num">${fmtN(d.days, 0)}</td><td class="num v ${cls(res)}">${fmt$(res)}</td><td class="num">${fmtN(d.r, 2)}</td><td>${r.deviation === 'Да' ? '<span class="pill bad">отклонение</span>' : r.deviation === 'Нет' ? '<span class="pill ok">по плану</span>' : ''}</td></tr>`; }).join('');
+    $('#tbl').innerHTML = head + '<tbody>' + body + '</tbody>';
+    $('#cnt').textContent = rows.length + ' строк';
+  }
+  function gtable(title, data, withDays) {
+    return `<h2>${title}</h2><div class="tblwrap"><table><thead><tr><th>Группа</th><th class="num">Сделок</th><th class="num">Win rate</th><th class="num">Результат</th><th class="num">Ср. R</th>${withDays ? '<th class="num">Ср. дней</th>' : ''}</tr></thead><tbody>` +
+      data.map(g => `<tr><td>${esc(g.key)}</td><td class="num">${g.n}</td><td class="num">${g.n ? fmtP(g.winRate) : ''}</td><td class="num v ${cls(g.n ? g.sum : null)}">${fmt$(g.sum)}</td><td class="num">${g.n ? fmtN(g.avgR, 2) : ''}</td>${withDays ? `<td class="num">${g.n ? fmtN(g.avgDays, 1) : ''}</td>` : ''}</tr>`).join('') + '</tbody></table></div>';
+  }
+  function statsView() {
+    const s = Jrnl.stats(rows);
+    const L = [
+      ['Сделок всего', s.total, ''], ['Закрытых сделок', s.closed, ''], ['Открытых сделок', s.open, ''], ['Выигрышных', s.wins, ''], ['Проигрышных', s.losses, ''],
+      ['Win rate', fmtP(s.winRate), 'Планка практиков: 60–65% для премиальных стратегий (SteadyOptions 2025: 61%)'],
+      ['Суммарный результат, $', fmt$(s.sum), ''], ['Средний выигрыш, $', fmt$(s.avgWin), ''], ['Средний проигрыш, $', fmt$(s.avgLoss), ''],
+      ['Expectancy (матожидание на сделку), $', fmt$(s.expectancy), 'Главное число журнала. Отрицательное после 30 сделок — стратегия или дисциплина не работают'],
+      ['Profit factor', fmtN(s.profitFactor, 2), 'Сумма выигрышей / сумма проигрышей. Ниже 1.2 — нет края'],
+      ['Средний R-multiple', fmtN(s.avgR, 2), 'Результат в единицах максимального риска'], ['Среднее дней в позиции', fmtN(s.avgDays, 1), '']
+    ];
+    const D = [
+      ['Сделок с нарушением лимита 2%', s.limitViolations, 'Должно быть 0. Каждая такая строка — нарушение правила курса'],
+      ['Сделок с отклонением от плана', s.deviations, ''], ['Доля отклонений от плана', fmtP(s.deviationShare), 'Выше 20% — проблема не в стратегии, а в исполнении'],
+      ['Результат сделок ПО плану, $', fmt$(s.sumOnPlan), ''], ['Результат сделок с отклонением, $', fmt$(s.sumDeviated), 'Сравни с предыдущей строкой: обычно отклонения стоят денег']
+    ];
+    const kv = (title, a) => `<h2>${title}</h2><table><tbody>${a.map(x => `<tr><td>${x[0]}</td><td class="num"><b>${x[1]}</b></td><td style="white-space:normal;color:var(--muted)">${x[2]}</td></tr>`).join('')}</tbody></table>`;
+    $('#stats').innerHTML = kv('Общие показатели', L) + kv('Дисциплина', D) +
+      gtable('По конструкциям', Jrnl.byKey(rows, 'construct', lists.construct), true) +
+      gtable('По подходу к событию — проверка вывода Раздела 4.4', Jrnl.byKey(rows, 'approach', lists.approach), false) +
+      '<p class="note" style="padding-top:10px">Если после 20+ событийных сделок подход Б показывает отрицательный средний R — курс был прав; если положительный — у тебя есть отбор тикеров, которого нет у среднего рынка. Оба вывода ценны.</p>' +
+      gtable('По режиму волатильности на входе (IV Rank)', Jrnl.byIV(rows), false);
+  }
+  function instView() {
+    $('#inst').innerHTML = `<p><b>Зачем.</b> Курс требует 30–50 сделок на бумаге до реальных денег. Журнал превращает это требование в проверяемый результат: после 30 строк вкладка «Статистика» покажет expectancy, дисциплину и то, какие конструкции и режимы работают у тебя, а какие нет.</p>
+    <h3>Как заполнять</h3><ol><li>Одна строка — одна конструкция целиком (кондор из четырёх ног — одна строка, не четыре).</li>
+    <li>Жёлтые поля — ввод. Серые — расчёт, их не трогать.</li>
+    <li>Строка заполняется в два приёма: блок «До входа» — ДО входа. Блок «После выхода» — после выхода. Если план заполняется задним числом — журнал бесполезен.</li>
+    <li>«Макс. прибыль» и «Макс. убыток» — из калькулятора P/L LEXX (HTML) или OptionStrat. Макс. убыток — положительным числом.</li>
+    <li>«Вер. касания короткого страйка» — только для кредитных конструкций: ≈ 2 × дельта короткой ноги (Раздел 3.1). Для дебетовых спредов и стрэдлов — пусто.</li>
+    <li>«Отклонение от плана» — «Да», если вышел не по заранее записанной цели или стопу, независимо от результата. Прибыльная сделка с нарушением плана — всё равно нарушение.</li>
+    <li>«Что сделал бы иначе» — одно предложение. Это единственная колонка, которую стоит перечитывать раз в месяц.</li></ol>
+    <h3>Формулы</h3><p>DTE на входе = Экспирация − Дата входа. Норма для премиальных конструкций 40–45 (выход за 21 день), для дебетовых спредов 25–45.<br>Риск % счёта = Макс. убыток / Размер счёта. Лимит курса — 2% (Раздел 5.3); при нарушении «Лимит 2% соблюдён» = НЕТ (красным).<br>R-multiple = Результат / Макс. убыток. +0.5R — заработал половину от того, чем рисковал. Средний R по всем сделкам — честнее, чем процент прибыли.</p>
+    <h3>Статистика</h3><p>Считается автоматически по сделкам со статусом «Закрыта». Три разреза: по конструкциям, по подходу к событию (проверка вывода Раздела 4.4 о стрэдлах) и по IV-режиму на входе (проверка матрицы выбора из Раздела 4.1).</p>
+    <p>Планки: win rate 60–65% и profit factor выше 1.3 для премиальных стратегий — уровень практиков. Expectancy отрицательный после 30 сделок — остановиться и разобрать колонку «Что сделал бы иначе».</p>
+    <h3>Справочники</h3><p>Значения выпадающих списков. Можно дополнять — списки в форме подтянутся автоматически. Не удалять существующие значения, пока на них ссылаются сделки.</p>
+    <h3>Пример</h3><p>Кнопка «Добавить пример (TSLA)» вносит закрытый кейс из курса (TSLA, Bear Put Spread 390/370, июль 2026; результат — расчётная оценка) как образец формата. Удали его перед собственными записями или оставь как №1 — на статистику он повлияет ровно одной сделкой.</p>
+    <h3>Где хранятся данные</h3><p>Только в этом браузере на этом компьютере (localStorage). Никуда не отправляются. Очистка данных браузера удалит журнал — делай «Экспорт CSV» раз в неделю. CSV открывается в Excel (разделитель «;») и импортируется обратно.</p>
+    <p><b>Правило LEXX:</b> голые продажи опционов запрещены — поэтому в списке конструкций их нет. Короткие ноги — только внутри спреда, кондора, бабочки или календаря.</p>`;
+  }
+  function listsView() {
+    const names = { status: 'Статус', construct: 'Конструкция', goal: 'Цель сделки', approach: 'Подход к событию', exitReason: 'Причина выхода', yesno: 'Да / Нет' };
+    $('#lists').innerHTML = Object.keys(names).map(k => `<div><label for="L_${k}">${names[k]}</label><textarea id="L_${k}" ${k === 'status' || k === 'yesno' ? 'readonly title="Служебный список — не редактируется"' : ''}>${esc(lists[k].join('\n'))}</textarea></div>`).join('');
+  }
+  function field(f, r, d) {
+    const id = 'F_' + f.k;
+    if (f.type === 'calc') { let v = d[f.k]; v = v === null || v === '' ? '—' : f.k === 'risk' ? fmtP(v) : f.k === 'r' ? fmtN(v, 2) : v;
+      return `<div><label>${f.label}</label><div class="calc" id="${id}">${v}</div></div>`; }
+    const val = r[f.k] === undefined || r[f.k] === null ? '' : r[f.k];
+    if (f.type === 'list') return `<div><label for="${id}">${f.label}</label><select id="${id}"><option value=""></option>${lists[f.list].map(o => `<option${o === val ? ' selected' : ''}>${esc(o)}</option>`).join('')}${val && !lists[f.list].includes(val) ? `<option selected>${esc(val)}</option>` : ''}</select></div>`;
+    if (f.type === 'long') return `<div class="wide"><label for="${id}">${f.label}</label><textarea id="${id}">${esc(val)}</textarea></div>`;
+    const t = f.type === 'date' ? 'date' : f.type === 'text' ? 'text' : 'number';
+    return `<div><label for="${id}">${f.label}</label><input id="${id}" type="${t}" ${t === 'number' ? 'step="any"' : ''} value="${esc(val)}"></div>`;
+  }
+  function readForm() { const r = {}; Jrnl.FIELDS.forEach(f => { if (f.type === 'calc') return; const el = document.getElementById('F_' + f.k); let v = el.value;
+    if (f.type === 'num' || f.type === 'int') { const x = Jrnl.num(v); v = x === null ? '' : x; } if (f.k === 'ticker') v = v.trim().toUpperCase(); r[f.k] = v; }); return r; }
+  function refreshForm() { const r = readForm(), d = Jrnl.derive(r), c = Jrnl.check(r);
+    ['dte', 'risk', 'limitOk', 'days', 'r'].forEach(k => { let v = d[k]; document.getElementById('F_' + k).textContent = v === null || v === '' ? '—' : k === 'risk' ? fmtP(v) : k === 'r' ? fmtN(v, 2) : v; });
+    $('#msgs').innerHTML = c.err.map(m => `<div class="msg err">${esc(m)}</div>`).join('') + c.warn.map(m => `<div class="msg warn">${esc(m)}</div>`).join(''); return c; }
+  function openForm(i) {
+    editing = i; const r = i >= 0 ? rows[i] : { n: rows.reduce((m, x) => Math.max(m, Jrnl.num(x.n) || 0), 0) + 1, status: 'Открыта', dIn: new Date().toISOString().slice(0, 10), qty: 1, acct: rows.length ? rows[rows.length - 1].acct : '' };
+    const d = Jrnl.derive(r);
+    $('#dlgT').textContent = i >= 0 ? 'Сделка №' + (r.n || i + 1) + ' · ' + (r.ticker || '') : 'Новая сделка';
+    $('#bDel').style.display = i >= 0 ? '' : 'none';
+    $('#gPre').innerHTML = Jrnl.FIELDS.filter(f => f.phase === 'pre').map(f => field(f, r, d)).join('');
+    $('#gPost').innerHTML = Jrnl.FIELDS.filter(f => f.phase === 'post').map(f => field(f, r, d)).join('');
+    $('#gCalc').innerHTML = Jrnl.FIELDS.filter(f => f.type === 'calc').map(f => field(f, r, d)).join('');
+    refreshForm(); $('#dlg').showModal();
+  }
+  $('#frm').addEventListener('input', refreshForm);
+  $('#bSave').onclick = () => { const c = refreshForm(); if (c.err.length) return; const r = readForm(); if (editing >= 0) rows[editing] = r; else rows.push(r); save(); $('#dlg').close(); };
+  $('#bDel').onclick = () => { if (editing < 0) return; if (!confirm('Удалить сделку из журнала?')) return; rows.splice(editing, 1); save(); $('#dlg').close(); };
+  $('#bAdd').onclick = () => openForm(-1);
+  $('#tbl').addEventListener('click', e => { const tr = e.target.closest('tr.trade'); if (tr) openForm(+tr.dataset.i); });
+  $('#bEx').onclick = () => { const ex = Object.assign({}, Jrnl.EXAMPLE, { n: rows.reduce((m, x) => Math.max(m, Jrnl.num(x.n) || 0), 0) + 1 }); rows.push(ex); save(); };
+  $('#bClr').onclick = () => { if (!rows.length) return; if (!confirm('Удалить все ' + rows.length + ' сделок? Сначала сделай экспорт CSV.')) return; rows = []; save(); };
+  $('#bExp').onclick = () => { const blob = new Blob([Jrnl.toCSV(rows)], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'LEXX_International_Журнал_сделок_' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove(); };
+  $('#bImp').onclick = () => $('#fImp').click();
+  $('#fImp').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const add = Jrnl.fromCSV(rd.result);
+      if (!confirm('Найдено сделок: ' + add.length + '. Добавить к журналу (ОК) или заменить журнал (Отмена → ещё одно подтверждение)?')) { if (!confirm('Заменить весь журнал импортированными сделками?')) return; rows = add; } else rows = rows.concat(add); save(); }
+    catch (err) { alert(err.message); } e.target.value = ''; }; rd.readAsText(f, 'utf-8'); };
+  $('#bLists').onclick = () => { Object.keys(lists).forEach(k => { const el = document.getElementById('L_' + k); if (el && !el.readOnly) lists[k] = el.value.split('\n').map(s => s.trim()).filter(Boolean); });
+    const custom = {}; Object.keys(lists).forEach(k => { if (k !== 'status' && k !== 'yesno') custom[k] = lists[k]; }); store.set(KEYL, custom); render(); };
+  $('#bListsReset').onclick = () => { lists = Object.assign({}, Jrnl.DEFAULT_LISTS); store.set(KEYL, {}); render(); };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b)); ['j', 's', 'i', 'l'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== b.dataset.tab)); });
+  function render() { tiles(); table(); statsView(); listsView(); }
+  instView(); render();
+})();
+</script>
+</body>
+</html>

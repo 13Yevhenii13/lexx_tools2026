@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEXX International — Чек-лист премаркета</title>
+<style>
+  :root{--navy:#0A2540;--accent:#1E88E5;--profit:#10B981;--loss:#EF4444;--warn:#B45309;--ink:#1F2937;--muted:#6B7280;--line:#D6DEE6;--bg:#EEF2F6}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+  header.brand{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  header.brand .name{font-weight:600;letter-spacing:.08em}
+  header.brand .title{color:#C9D6E3;font-size:14px}
+  header.brand .ver{margin-left:auto;color:#8FA6BF;font-size:12px}
+  .strip{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;gap:28px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  .clock .t{font-size:26px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1}
+  .clock .s{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .ready{display:flex;align-items:center;gap:12px;min-width:260px}
+  .ready .state{font-weight:600;font-size:16px}
+  .ready .state.ok{color:var(--profit)} .ready .state.no{color:var(--loss)}
+  .prog{width:160px;height:10px;border-radius:5px;background:#E5EAF0;overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--accent)}
+  .strip .btns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  button.act{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:4px;font:inherit;font-size:13.5px;color:var(--navy);cursor:pointer}
+  button.act:hover{border-color:var(--accent)} button.act.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  main{display:grid;grid-template-columns:400px 1fr;gap:20px;padding:20px 24px;max-width:1400px;margin:0 auto}
+  @media (max-width:980px){main{grid-template-columns:1fr;padding:14px}.strip{padding:10px 14px}.strip .btns{margin-left:0}}
+  .col{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:6px}
+  .panel h2{font-size:14px;font-weight:600;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--navy);display:flex;justify-content:space-between;align-items:baseline}
+  .panel h2 .cnt{font-weight:400;color:var(--muted);font-size:12.5px}
+  .body{padding:12px 16px 14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+  .row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+  @media (max-width:640px){.row4{grid-template-columns:1fr 1fr}.row3{grid-template-columns:1fr 1fr}}
+  label.f{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+  input[type=number],input[type=text],select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:14.5px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+  textarea{resize:vertical;min-height:38px}
+  .item{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:7px 0;border-bottom:1px solid #EEF1F4;align-items:start}
+  .item:last-child{border-bottom:0}
+  .item input[type=checkbox]{width:17px;height:17px;margin-top:2px;accent-color:var(--navy)}
+  .item .txt{font-size:14px}
+  .item .txt small{display:block;color:var(--muted);font-size:12.5px}
+  .item .req{color:var(--loss);font-weight:600}
+  .item .extra{margin-top:6px}
+  .cands{display:grid;gap:14px;padding:14px 16px}
+  .card{border:1px solid var(--line);border-radius:6px}
+  .card.ok{border-left:4px solid var(--profit)} .card.bad{border-left:4px solid var(--loss)} .card.skip{border-left:4px solid var(--line);opacity:.85}
+  .card .top{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #EEF1F4;flex-wrap:wrap}
+  .card .tk{font-weight:600;font-size:16px;color:var(--navy);width:110px}
+  .chip{font-size:12.5px;padding:2px 8px;border-radius:10px;background:#EEF2F6;color:var(--navy);font-variant-numeric:tabular-nums}
+  .chip.up{background:#D1FAE5;color:#065F46} .chip.dn{background:#FEE2E2;color:#991B1B}
+  .card .del{margin-left:auto;border:0;background:none;color:var(--muted);cursor:pointer;font:inherit;font-size:13px}
+  .card .del:hover{color:var(--loss)}
+  .card .in{padding:10px 12px 4px}
+  .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));border-top:1px solid #EEF1F4}
+  .calc div{padding:8px 12px;border-right:1px solid #EEF1F4}
+  .calc div:last-child{border-right:0}
+  .calc .k{font-size:12px;color:var(--muted)} .calc .v{font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+  .msgs{padding:6px 12px 10px;font-size:13px}
+  .msgs .e{color:#991B1B} .msgs .w{color:var(--warn)}
+  .addrow{display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap}
+  .addrow input{flex:1;min-width:180px}
+  .empty{padding:18px 16px;color:var(--muted);font-size:14px}
+  .missing{padding:10px 16px 14px;font-size:13.5px}
+  .missing li{margin:3px 0}
+  footer{padding:14px 24px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);background:#fff}
+  @media print{.strip{position:static}.btns,.addrow,.del,footer{display:none}body{background:#fff}.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="brand">
+  <span class="name">LEXX International</span>
+  <span class="title">Чек-лист премаркета</span>
+  <span class="ver">акции США · план до открытия</span>
+</header>
+
+<div class="strip">
+  <div class="clock"><div class="t" id="clk">--:--</div><div class="s" id="sess">—</div></div>
+  <div class="ready"><div><div class="state" id="rstate">—</div><div class="prog"><i id="rprog" style="width:0"></i></div></div></div>
+  <div class="btns">
+    <button class="act primary" id="copy">Скопировать план в журнал</button>
+    <button class="act" id="print">Печать</button>
+    <button class="act" id="newday">Новый день</button>
+  </div>
+</div>
+
+<main>
+  <div class="col">
+    <section class="panel"><h2>Риск на сегодня</h2><div class="body" id="riskbox"></div></section>
+    <section class="panel"><h2>Рынок <span class="cnt" id="c-market"></span></h2><div class="body" id="market"></div></section>
+    <section class="panel"><h2>Состояние и рабочее место <span class="cnt" id="c-self"></span></h2><div class="body" id="self"></div></section>
+    <section class="panel"><h2>Правила открытия <span class="cnt" id="c-open"></span></h2><div class="body" id="open"></div></section>
+  </div>
+  <div class="col">
+    <section class="panel">
+      <h2>Кандидаты <span class="cnt" id="c-cands"></span></h2>
+      <div class="cands" id="cands"></div>
+      <div class="addrow"><input type="text" id="tickers" placeholder="Тикеры через пробел или запятую: NVDA, ORCL TSLA"><button class="act" id="add">Добавить</button></div>
+      <div class="body" style="padding-top:0"><label class="item" style="border:0"><input type="checkbox" id="notrade"><span class="txt">Сегодня не торгую — подходящих кандидатов нет<small>Честный ответ тоже план. Готовность засчитывается без кандидатов.</small></span></label></div>
+    </section>
+    <section class="panel"><h2>Что мешает начать</h2><div id="missing"></div></section>
+  </div>
+</main>
+
+<footer>
+  Время — по Нью-Йорку (America/New_York) с учётом перехода на летнее время. Биржевые праздники и сокращённые дни не учитываются — сверяй с календарём NYSE/Nasdaq.
+  Типичные сессии: премаркет 4:00–9:30 ET, основная 9:30–16:00, постмаркет 16:00–20:00. План хранится только в этом браузере, отдельно для каждой даты ET.
+</footer>
+
+<script>
+/*ENGINE-START*/
+const Pre = (() => {
+  function etParts(d) {
+    const f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const p = Object.fromEntries(f.formatToParts(d).map(x => [x.type, x.value]));
+    return { h: (+p.hour) % 24, mi: +p.minute, wd: p.weekday, date: `${p.year}-${p.month}-${p.day}` };
+  }
+  const OPEN = 570, CLOSE = 960, PRE = 240, POST = 1200;           // минуты от полуночи ET
+  function session(d) {
+    const e = etParts(d), t = e.h * 60 + e.mi;
+    if (e.wd === 'Sat' || e.wd === 'Sun') return { state: 'weekend', et: e, toOpen: null };
+    if (t < PRE) return { state: 'overnight', et: e, toOpen: OPEN - t };
+    if (t < OPEN) return { state: 'premarket', et: e, toOpen: OPEN - t };
+    if (t < CLOSE) return { state: 'regular', et: e, toOpen: 0, toClose: CLOSE - t };
+    if (t < POST) return { state: 'after', et: e, toOpen: null };
+    return { state: 'overnight', et: e, toOpen: null };
+  }
+  const gapPct = (prev, pm) => (prev > 0 && pm > 0) ? (pm - prev) / prev : null;
+  function parseTickers(s) {
+    const out = [];
+    for (const raw of String(s || '').toUpperCase().split(/[\s,;]+/)) {
+      const t = raw.replace(/^\$/, '');
+      if (/^[A-Z][A-Z0-9.\-]{0,9}$/.test(t) && !out.includes(t)) out.push(t);
+    }
+    return out;
+  }
+  function evalCandidate(c, cfg) {
+    const gap = gapPct(c.prev, c.pm), issues = [], warns = [];
+    const gapIm = (gap != null && c.im > 0) ? Math.abs(gap) / (c.im / 100) : null;
+    if (!c.ticker) issues.push('нет тикера');
+    if (c.plan === 'skip') return { gap, gapIm, plan: 'skip', issues, warns, shares: 0, ready: issues.length === 0 };
+    if (c.plan !== 'long' && c.plan !== 'short') issues.push('не выбран план: лонг, шорт или не торгую');
+    if (!c.catalyst) issues.push('не указан катализатор');
+    else if (c.catalyst === 'none') warns.push('гэп без катализатора — движение может не удержаться');
+    if (!c.edge) issues.push('не указано, подтверждён ли сетап');
+    else if (c.edge === 'hypothesis') warns.push('сетап — гипотеза на проверке: бумажная сделка или минимальный размер');
+    if (!String(c.cancel || '').trim()) issues.push('не записано условие отмены');
+    if (cfg.minPmVol > 0 && !(c.pmVol >= cfg.minPmVol)) warns.push(`объём премаркета ниже ${cfg.minPmVol.toLocaleString('ru-RU')}`);
+    if (gap != null && c.plan === 'long' && gap < 0) warns.push('лонг на гэпе вниз — это разворотный сетап, так и запиши');
+    if (gap != null && c.plan === 'short' && gap > 0) warns.push('шорт на гэпе вверх — это разворотный сетап, так и запиши');
+    const side = c.plan === 'short' ? -1 : 1;
+    let shares = 0, riskUSD = cfg.acct * cfg.riskPct / 100, dist = null, rr = null, posValue = 0;
+    if (!(c.entry > 0)) issues.push('нет цены входа');
+    if (!(c.stop > 0)) issues.push('нет стопа');
+    if (c.entry > 0 && c.stop > 0 && (c.plan === 'long' || c.plan === 'short')) {
+      dist = side * (c.entry - c.stop);
+      if (!(dist > 0)) issues.push(side > 0 ? 'стоп лонга должен быть ниже входа' : 'стоп шорта должен быть выше входа');
+      else {
+        shares = Math.floor(riskUSD / (dist + Math.max(0, cfg.slip || 0)) + 1e-9);
+        if (cfg.maxPos > 0) shares = Math.min(shares, Math.floor(cfg.maxPos / c.entry + 1e-9));
+        posValue = shares * c.entry;
+        if (shares === 0) issues.push('стоп слишком широкий для риска на сделку');
+        if (c.target > 0) { const rw = side * (c.target - c.entry); rr = rw > 0 ? rw / dist : null; if (rr == null) warns.push('цель не за входом по направлению'); else if (rr < 2) warns.push(`R/R ${rr.toFixed(2)} ниже 2`); }
+      }
+    }
+    return { gap, gapIm, plan: c.plan, side, dist, shares, riskUSD, posValue, rr, issues, warns, ready: issues.length === 0 };
+  }
+  // items: [{id, req}] ; checks: {id:bool}; values: {id:number|string}
+  function readiness(st, items, cfg) {
+    const missing = [];
+    let total = 0, done = 0;
+    for (const it of items) {
+      if (!it.req) continue;
+      total++;
+      const valOk = !it.needs || it.needs.every(k => st.values[k] !== '' && st.values[k] != null && !(typeof st.values[k] === 'number' && !isFinite(st.values[k])));
+      if (st.checks[it.id] && valOk) done++; else missing.push(it.label + (st.checks[it.id] && !valOk ? ' — заполни значение' : ''));
+    }
+    const traded = st.cands.filter(c => c.plan !== 'skip');
+    total++;
+    if (st.noTrade && st.cands.length === 0) done++;
+    else if (st.cands.length === 0) missing.push('нет кандидатов — добавь или отметь «Сегодня не торгую»');
+    else {
+      const bad = st.cands.map(c => ({ c, e: evalCandidate(c, cfg) })).filter(x => !x.e.ready);
+      if (bad.length === 0) done++;
+      else bad.forEach(x => missing.push(`${x.c.ticker || 'без тикера'}: ${x.e.issues.join('; ')}`));
+    }
+    if (cfg.maxTrades > 0 && traded.length > cfg.maxTrades) missing.push(`торгуемых кандидатов ${traded.length}, лимит сделок на день ${cfg.maxTrades} — сократи список`);
+    const plannedRisk = traded.reduce((a, c) => { const e = evalCandidate(c, cfg); return a + (e.ready ? e.shares * (e.dist + Math.max(0, cfg.slip || 0)) : 0); }, 0);
+    const dailyLimit = cfg.acct * cfg.dailyLimitPct / 100;
+    return { ready: missing.length === 0, missing, progress: total ? done / total : 0, plannedRisk, dailyLimit };
+  }
+  const CAT_RU = { earn: 'отчёт', news: 'новость', rating: 'рейтинг аналитика', sector: 'движение сектора', none: 'нет катализатора' };
+  const EXCH_RU = { nasdaq: 'Nasdaq', nyse: 'NYSE', other: 'другая' };
+  function planText(st, cfg, dateET) {
+    const L = [];
+    const pctS = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(2) + '%';
+    L.push(`LEXX International · План премаркета · ${dateET}`);
+    L.push(`Счёт $${cfg.acct} · риск на сделку ${cfg.riskPct}% ($${(cfg.acct * cfg.riskPct / 100).toFixed(0)}) · дневной лимит ${cfg.dailyLimitPct}% ($${(cfg.acct * cfg.dailyLimitPct / 100).toFixed(0)}) · макс. сделок ${cfg.maxTrades}`);
+    const v = st.values;
+    L.push(`Рынок: ES ${v.es ?? '—'}% · NQ ${v.nq ?? '—'}% · VIX ${v.vix ?? '—'} · макро: ${v.macro || '—'}`);
+    if (st.noTrade && st.cands.length === 0) L.push('Кандидаты: сегодня не торгую.');
+    for (const c of st.cands) {
+      const e = evalCandidate(c, cfg);
+      if (c.plan === 'skip') { L.push(`— ${c.ticker}: не торгую${e.gap != null ? ` (гэп ${pctS(e.gap)})` : ''}`); continue; }
+      L.push(`— ${c.ticker} ${c.plan === 'long' ? 'ЛОНГ' : c.plan === 'short' ? 'ШОРТ' : '?'}${e.gap != null ? ` · гэп ${pctS(e.gap)}` : ''} · вход ${c.entry ?? '—'} · стоп ${c.stop ?? '—'} · цель ${c.target ?? '—'} · ${e.shares} акц.${e.rr ? ` · R/R ${e.rr.toFixed(2)}` : ''}`);
+      L.push(`   катализатор: ${CAT_RU[c.catalyst] || '—'} · биржа: ${EXCH_RU[c.exch] || '—'} · сетап: ${c.edge === 'confirmed' ? 'подтверждён' : c.edge === 'hypothesis' ? 'гипотеза' : '—'} · отмена: ${c.cancel || '—'}`);
+      if (e.warns.length) L.push(`   внимание: ${e.warns.join('; ')}`);
+    }
+    return L.join('\n');
+  }
+  return { etParts, session, gapPct, parseTickers, evalCandidate, readiness, planText };
+})();
+/*ENGINE-END*/
+
+(() => {
+'use strict';
+const P = Pre, $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const usd = v => '$' + Math.round(v).toLocaleString('ru-RU');
+const pctS = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + '%';
+
+const ITEMS = {
+  market: [
+    { id: 'm1', req: true, label: 'Фьючерсы ES и NQ записаны', hint: 'Направление и % к закрытию вчера — фон для всех гэперов.', fields: [['es', 'ES, %'], ['nq', 'NQ, %']], needs: ['es', 'nq'] },
+    { id: 'm2', req: true, label: 'VIX записан', hint: 'Уровень и изменение. Резкий рост — меньше размер.', fields: [['vix', 'VIX']], needs: ['vix'] },
+    { id: 'm3', req: true, label: 'Макрокалендарь дня проверен', hint: 'Типичные окна: 8:30 ET (CPI, занятость), 10:00 ET, решение FOMC 14:00 ET.', text: ['macro', 'Что и во сколько, или «нет»'], needs: ['macro'] },
+    { id: 'm4', req: true, label: 'Отчёты: вчера после закрытия и сегодня до открытия просмотрены', hint: 'Отсюда основной список гэперов.' },
+    { id: 'm5', req: false, label: 'Отчёты сегодня после закрытия отмечены', hint: 'Не держать позиции через закрытие по инерции.' },
+    { id: 'm6', req: false, label: 'Сектор каждого кандидата проверен', hint: 'Движется ли сектор вместе с ним или бумага одна.' }
+  ],
+  self: [
+    { id: 's1', req: false, label: 'Выспался, ничто не мешает концентрации', hint: 'Если нет — сегодня половина обычного размера. Это не слабость, это управление риском.' },
+    { id: 's2', req: true, label: 'Рабочее место готово', hint: 'Takion, горячие клавиши, размер по умолчанию, связь — проверены до открытия.' },
+    { id: 's3', req: true, label: 'Разбор вчерашних сделок сделан', hint: 'Колонка «Что сделал бы иначе» в журнале заполнена.' }
+  ],
+  open: [
+    { id: 'o1', req: true, label: 'Знаю, что делаю, если открытие против плана', hint: 'Отмена или переворот решаются сейчас, а не на открытии.' },
+    { id: 'o2', req: true, label: 'Уровни отмечены на графиках', hint: 'Хай и лоу премаркета, закрытие вчера, хай и лоу вчерашнего дня.' }
+  ]
+};
+const ALL_ITEMS = [...ITEMS.market, ...ITEMS.self, ...ITEMS.open];
+const DEF_CFG = { acct: 25000, riskPct: 1, dailyLimitPct: 3, maxTrades: 3, slip: 0.02, minPmVol: 100000, maxPos: 25000 };
+let dateET = P.session(new Date()).et.date;
+const KEY = () => 'lexx-premarket-' + dateET;
+let st, cfg;
+function load() {
+  try { const cf = JSON.parse(localStorage.getItem('lexx-premarket-cfg') || 'null'); cfg = { ...DEF_CFG, ...(cf || {}) }; } catch { cfg = { ...DEF_CFG }; }
+  try { st = JSON.parse(localStorage.getItem(KEY()) || 'null'); } catch { st = null; }
+  if (!st) st = { checks: {}, values: {}, cands: [], noTrade: false };
+}
+function save() { try { localStorage.setItem(KEY(), JSON.stringify(st)); localStorage.setItem('lexx-premarket-cfg', JSON.stringify(cfg)); } catch { /* хранилище недоступно — работаем без сохранения */ } }
+
+function renderRisk() {
+  const f = (id, l, v, step) => `<div><label class="f" for="${id}">${l}</label><input type="number" id="${id}" value="${v}" step="${step}"></div>`;
+  $('#riskbox').innerHTML = `<div class="row">${f('acct', 'Размер счёта, $', cfg.acct, 100)}${f('riskPct', 'Риск на сделку, %', cfg.riskPct, 0.1)}</div>
+    <div class="row">${f('dailyLimitPct', 'Дневной лимит убытка, %', cfg.dailyLimitPct, 0.1)}${f('maxTrades', 'Макс. сделок за день', cfg.maxTrades, 1)}</div>
+    <div class="row3">${f('slip', 'Проскальзывание, $', cfg.slip, 0.01)}${f('minPmVol', 'Мин. объём премаркета', cfg.minPmVol, 10000)}${f('maxPos', 'Макс. позиция, $', cfg.maxPos, 100)}</div>
+    <div id="riskline" style="font-size:13px;color:var(--muted)"></div>`;
+  $('#riskbox').querySelectorAll('input').forEach(el => el.addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { cfg[e.target.id] = v; save(); refresh(); } }));
+}
+function renderItems(sec) {
+  $('#' + sec).innerHTML = ITEMS[sec].map(it => {
+    let extra = '';
+    if (it.fields) extra = `<div class="extra row">${it.fields.map(([k, l]) => `<div><label class="f" for="v-${k}">${l}</label><input type="number" step="0.01" id="v-${k}" data-v="${k}" value="${st.values[k] ?? ''}"></div>`).join('')}</div>`;
+    if (it.text) extra = `<div class="extra"><input type="text" id="v-${it.text[0]}" data-v="${it.text[0]}" placeholder="${it.text[1]}" value="${esc(st.values[it.text[0]] ?? '')}"></div>`;
+    return `<div class="item"><input type="checkbox" id="${it.id}" ${st.checks[it.id] ? 'checked' : ''}><div class="txt"><label for="${it.id}">${it.req ? '<span class="req" title="обязательно">• </span>' : ''}${it.label}</label><small>${it.hint}</small>${extra}</div></div>`;
+  }).join('');
+  $('#' + sec).querySelectorAll('input[type=checkbox]').forEach(el => el.addEventListener('change', e => { st.checks[e.target.id] = e.target.checked; save(); refresh(); }));
+  $('#' + sec).querySelectorAll('input[data-v]').forEach(el => el.addEventListener('input', e => {
+    const k = e.target.dataset.v; st.values[k] = e.target.type === 'number' ? (e.target.value === '' ? '' : parseFloat(e.target.value)) : e.target.value; save(); refresh(); }));
+}
+const CAT = [['', 'выбери'], ['earn', 'Отчёт'], ['news', 'Новость'], ['rating', 'Рейтинг аналитика'], ['sector', 'Движение сектора'], ['none', 'Нет катализатора']];
+const EXCH = [['', '—'], ['nasdaq', 'Nasdaq'], ['nyse', 'NYSE'], ['other', 'Другая']];
+const PLAN = [['', 'выбери'], ['long', 'Лонг'], ['short', 'Шорт'], ['skip', 'Не торгую']];
+const EDGE = [['', 'выбери'], ['confirmed', 'Подтверждён статистикой'], ['hypothesis', 'Гипотеза на проверке']];
+const sel = (k, opts, v, i) => `<select data-c="${k}" data-i="${i}">${opts.map(([a, b]) => `<option value="${a}" ${a === (v ?? '') ? 'selected' : ''}>${b}</option>`).join('')}</select>`;
+const nf = (k, l, v, i, step = 0.01) => `<div><label class="f">${l}</label><input type="number" step="${step}" data-c="${k}" data-i="${i}" value="${v ?? ''}"></div>`;
+
+function renderCands() {
+  const box = $('#cands');
+  if (!st.cands.length) { box.innerHTML = '<div class="empty">Кандидатов пока нет. Введи тикеры ниже — по одному или списком из вотчлиста.</div>'; return; }
+  box.innerHTML = st.cands.map((c, i) => `<div class="card" id="card${i}">
+    <div class="top"><span class="tk">${esc(c.ticker)}</span><span class="chip" id="gap${i}">гэп —</span><span class="chip" id="st${i}">—</span><button class="del" data-del="${i}">Удалить</button></div>
+    <div class="in">
+      <div class="row4">${nf('prev', 'Закрытие вчера', c.prev, i)}${nf('pm', 'Цена премаркета', c.pm, i)}${nf('pmVol', 'Объём премаркета', c.pmVol, i, 1000)}${nf('im', 'IM, % (необяз.)', c.im, i, 0.1)}</div>
+      <div class="row4"><div><label class="f">Катализатор</label>${sel('catalyst', CAT, c.catalyst, i)}</div><div><label class="f">Биржа листинга</label>${sel('exch', EXCH, c.exch, i)}</div><div><label class="f">Сетап</label>${sel('edge', EDGE, c.edge, i)}</div><div><label class="f">План</label>${sel('plan', PLAN, c.plan, i)}</div></div>
+      <div class="row3">${nf('entry', 'Вход', c.entry, i)}${nf('stop', 'Стоп', c.stop, i)}${nf('target', 'Цель', c.target, i)}</div>
+      <div style="margin-bottom:10px"><label class="f">Условие отмены</label><textarea data-c="cancel" data-i="${i}" rows="1" placeholder="Например: гэп закрылся на 50% до входа или объём первых 5 минут ниже вчерашнего">${esc(c.cancel || '')}</textarea></div>
+    </div>
+    <div class="calc" id="calc${i}"></div><div class="msgs" id="msg${i}"></div></div>`).join('');
+  box.querySelectorAll('[data-c]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', e => {
+    const i = +e.target.dataset.i, k = e.target.dataset.c, c = st.cands[i];
+    c[k] = e.target.type === 'number' ? (e.target.value === '' ? null : parseFloat(e.target.value)) : e.target.value; save(); refresh(); }));
+  box.querySelectorAll('[data-del]').forEach(el => el.addEventListener('click', e => { st.cands.splice(+e.target.dataset.del, 1); save(); renderCands(); refresh(); }));
+}
+function refreshCands() {
+  st.cands.forEach((c, i) => {
+    const e = P.evalCandidate(c, cfg), card = $('#card' + i); if (!card) return;
+    card.className = 'card ' + (c.plan === 'skip' ? 'skip' : e.ready ? 'ok' : 'bad');
+    const g = $('#gap' + i); g.textContent = e.gap == null ? 'гэп —' : 'гэп ' + pctS(e.gap) + (e.gapIm != null ? ` · ${e.gapIm.toFixed(2)}× IM` : ''); g.className = 'chip ' + (e.gap == null ? '' : e.gap >= 0 ? 'up' : 'dn');
+    $('#st' + i).textContent = c.plan === 'skip' ? 'не торгую' : e.ready ? 'план готов' : 'не готов';
+    $('#calc' + i).innerHTML = c.plan === 'skip' ? '' : [
+      ['Акций', e.shares ? e.shares.toLocaleString('ru-RU') : '—'], ['Риск', e.shares ? usd(e.shares * (e.dist + Math.max(0, cfg.slip))) : '—'],
+      ['Позиция', e.shares ? usd(e.posValue) : '—'], ['Стоп', e.dist ? '$' + e.dist.toFixed(2) + (c.entry ? ` (${(e.dist / c.entry * 100).toFixed(1)}%)` : '') : '—'], ['R/R', e.rr ? e.rr.toFixed(2) : '—']
+    ].map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    $('#msg' + i).innerHTML = e.issues.map(x => `<div class="e">✕ ${x}</div>`).join('') + e.warns.map(x => `<div class="w">! ${x}</div>`).join('');
+  });
+}
+function count(sec) { const req = ITEMS[sec].filter(x => x.req); return `${req.filter(x => st.checks[x.id]).length} из ${req.length} обязательных`; }
+function refresh() {
+  refreshCands();
+  const r = P.readiness(st, ALL_ITEMS, cfg);
+  $('#rstate').textContent = r.ready ? 'Готов к открытию' : 'Не готов';
+  $('#rstate').className = 'state ' + (r.ready ? 'ok' : 'no');
+  $('#rprog').style.width = Math.round(r.progress * 100) + '%';
+  ['market', 'self', 'open'].forEach(s => $('#c-' + s).textContent = count(s));
+  const traded = st.cands.filter(c => c.plan !== 'skip').length;
+  $('#c-cands').textContent = `${st.cands.length} всего · ${traded} в торговле`;
+  $('#riskline').innerHTML = `Риск на сделку ${usd(cfg.acct * cfg.riskPct / 100)} · дневной лимит ${usd(r.dailyLimit)} · запланированный риск всех кандидатов ${usd(r.plannedRisk)}${r.plannedRisk > r.dailyLimit ? ' — <span style="color:var(--loss)">больше дневного лимита: все стопы подряд выбьют день</span>' : ''}${!st.checks.s1 ? '<br><span style="color:var(--warn)">Состояние не отмечено как нормальное — подумай о половине размера.</span>' : ''}`;
+  $('#missing').innerHTML = r.ready ? '<div class="empty" style="color:var(--profit)">Ничего. План готов — дальше только исполнение.</div>' : `<ul class="missing">${r.missing.map(m => `<li>${esc(m)}</li>`).join('')}</ul>`;
+  $('#notrade').checked = !!st.noTrade;
+}
+function tick() {
+  const s = P.session(new Date());
+  if (s.et.date !== dateET) { dateET = s.et.date; load(); renderAll(); }
+  $('#clk').textContent = `${String(s.et.h).padStart(2, '0')}:${String(s.et.mi).padStart(2, '0')} ET`;
+  const hm = m => `${Math.floor(m / 60)} ч ${m % 60} мин`;
+  $('#sess').textContent = { weekend: 'Выходной — биржа закрыта', overnight: s.toOpen != null ? `Ночь · до премаркета ${hm(Math.max(0, s.toOpen - 330))}, до открытия ${hm(s.toOpen)}` : 'Ночь · торги закончились', premarket: `Премаркет · до открытия ${hm(s.toOpen)}`, regular: `Основная сессия · до закрытия ${hm(s.toClose)}`, after: 'Постмаркет' }[s.state] + ` · ${s.et.date}`;
+}
+function renderAll() { renderRisk(); ['market', 'self', 'open'].forEach(renderItems); renderCands(); refresh(); }
+
+$('#add').onclick = () => { const list = P.parseTickers($('#tickers').value); for (const t of list) if (!st.cands.some(c => c.ticker === t)) st.cands.push({ ticker: t, plan: '' }); $('#tickers').value = ''; save(); renderCands(); refresh(); };
+$('#tickers').addEventListener('keydown', e => { if (e.key === 'Enter') $('#add').click(); });
+$('#notrade').onchange = e => { st.noTrade = e.target.checked; save(); refresh(); };
+$('#newday').onclick = () => { if (!confirm('Очистить план на ' + dateET + '? Настройки риска сохранятся.')) return; st = { checks: {}, values: {}, cands: [], noTrade: false }; save(); renderAll(); };
+$('#print').onclick = () => window.print();
+$('#copy').onclick = async () => { const txt = P.planText(st, cfg, dateET); try { await navigator.clipboard.writeText(txt); $('#copy').textContent = 'Скопировано'; } catch { prompt('Скопируй план вручную:', txt); } setTimeout(() => $('#copy').textContent = 'Скопировать план в журнал', 1400); };
+
+load(); renderAll(); tick(); setInterval(tick, 15000);
+})();
+</script>
+</body>
+</html>

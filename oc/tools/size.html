@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEXX International — Калькулятор размера позиции</title>
+<style>
+  :root{--navy:#0A2540;--accent:#1E88E5;--profit:#10B981;--loss:#EF4444;--ink:#1F2937;--muted:#6B7280;--line:#D6DEE6;--bg:#EEF2F6}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+  body{display:flex;flex-direction:column;min-height:100vh}
+  header.brand{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  header.brand .name{font-weight:600;letter-spacing:.08em}
+  header.brand .title{color:#C9D6E3;font-size:14px}
+  header.brand .ver{margin-left:auto;color:#8FA6BF;font-size:12px}
+  main{display:grid;grid-template-columns:360px 1fr;gap:20px;padding:20px 24px;flex:1;max-width:1300px;width:100%;margin:0 auto}
+  @media (max-width:900px){main{grid-template-columns:1fr;padding:14px}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:6px}
+  .panel h2{font-size:14px;font-weight:600;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--navy)}
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;border:0;background:none;padding:11px 8px;font:inherit;font-size:13.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button[aria-selected="true"]{color:var(--navy);font-weight:600;border-bottom-color:var(--accent)}
+  .tabs button:focus-visible,button.act:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .form{padding:14px 16px 16px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .row.one{grid-template-columns:1fr}
+  .grp{border-top:1px dashed var(--line);padding-top:10px;margin-top:6px}
+  .grp .gt{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:8px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+  input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:15px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+  input[type=number]:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .seg button{flex:1;border:0;background:#fff;padding:8px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff;font-weight:600}
+  .chk{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .err{font-size:13px;color:#991B1B;background:#FEE2E2;border-left:3px solid #B91C1C;padding:8px 10px;border-radius:3px;margin:12px 16px}
+  .right{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .hero{padding:18px 16px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .hero .big{font-size:44px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1}
+  .hero .unit{font-size:18px;color:var(--navy)}
+  .hero .sub{font-size:13.5px;color:var(--muted);flex-basis:100%}
+  .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--line)}
+  .readout div{padding:12px 16px;border-right:1px solid var(--line)}
+  .readout div:last-child{border-right:0}
+  .readout .k{font-size:12.5px;color:var(--muted)}
+  .readout .v{font-size:20px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+  .readout .v.profit{color:var(--profit)} .readout .v.loss{color:var(--loss)}
+  .readout .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .bar{margin:6px 16px 16px;height:14px;border-radius:7px;background:#E5EAF0;position:relative;overflow:hidden}
+  .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent)}
+  .bar i.warn{background:#B45309} .bar i.bad{background:var(--loss)}
+  .barlbl{display:flex;justify-content:space-between;margin:0 16px;font-size:12px;color:var(--muted)}
+  .checks{padding:12px 16px;display:grid;gap:8px}
+  .check{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;font-size:13.5px}
+  .check .dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
+  .dot.ok{background:var(--profit)} .dot.bad{background:var(--loss)} .dot.na{background:var(--line)}
+  .check .r{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 16px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500;font-size:12.5px}
+  td.num,th.num{text-align:right}
+  tr.mark td{background:#F5F9FD;font-weight:600}
+  .actions{display:flex;gap:10px;padding:0 16px 16px;flex-wrap:wrap}
+  button.act{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:4px;font:inherit;font-size:13.5px;color:var(--navy);cursor:pointer}
+  button.act:hover{border-color:var(--accent)}
+  footer{padding:14px 24px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);background:#fff}
+
+  @media(max-width:480px){table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+</style>
+</head>
+<body>
+<header class="brand">
+  <span class="name">LEXX International</span>
+  <span class="title">Калькулятор размера позиции</span>
+  <span class="ver">акции · опционы · дневной лимит</span>
+</header>
+
+<main>
+  <section class="panel" aria-label="Параметры">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="stock">Акции</button>
+      <button role="tab" aria-selected="false" data-tab="option">Опционы</button>
+      <button role="tab" aria-selected="false" data-tab="day">Дневной лимит</button>
+    </div>
+    <div class="form" id="form"></div>
+  </section>
+  <div class="right">
+    <section class="panel" aria-label="Результат">
+      <h2 id="rtitle">Результат</h2>
+      <div id="errbox"></div>
+      <div class="hero" id="hero"></div>
+      <div class="readout" id="readout"></div>
+      <div id="barwrap"></div>
+      <div class="actions"><button class="act" id="copy">Скопировать размер</button><button class="act" id="reset">Сбросить к примеру</button></div>
+    </section>
+    <section class="panel" aria-label="Проверки"><h2>Проверки перед входом</h2><div class="checks" id="checks"></div></section>
+    <section class="panel" aria-label="Таблица"><h2 id="ttitle">Таблица</h2><table id="tbl"><thead></thead><tbody></tbody></table></section>
+  </div>
+</main>
+
+<footer>
+  Ориентиры риска в проверках — общепринятые практики и правила курса «Торговля опционами». Внутренние лимиты LEXX International по счёту и инструменту имеют приоритет над ними.
+  Расчёт не учитывает гэпы через стоп: реальный убыток при гэпе может превысить расчётный риск. Данные не покидают браузер.
+</footer>
+
+<script>
+/*ENGINE-START*/
+const Sizer = (() => {
+  const EPS = 1e-9;
+  function stockSize(i) {
+    const side = i.side === 'short' ? -1 : 1, errors = [];
+    if (!(i.acct > 0)) errors.push('Размер счёта должен быть больше 0.');
+    if (!(i.riskPct > 0)) errors.push('Риск на сделку должен быть больше 0.');
+    if (!(i.entry > 0)) errors.push('Цена входа должна быть больше 0.');
+    if (!(i.stop > 0)) errors.push('Стоп должен быть больше 0.');
+    const dist = side * (i.entry - i.stop);
+    if (i.entry > 0 && i.stop > 0 && !(dist > 0)) errors.push(side > 0 ? 'Для лонга стоп должен быть ниже цены входа.' : 'Для шорта стоп должен быть выше цены входа.');
+    if (errors.length) return { errors };
+    const riskUSD = i.acct * i.riskPct / 100;
+    const perShare = dist + Math.max(0, i.slip || 0) + 2 * Math.max(0, i.comm || 0);   // стоп + проскальзывание + комиссия туда-обратно
+    const byRisk = Math.floor(riskUSD / perShare + EPS);
+    const byCap = i.maxPos > 0 ? Math.floor(i.maxPos / i.entry + EPS) : Infinity;
+    const shares = Math.max(0, Math.min(byRisk, byCap));
+    return {
+      errors: [], side, riskUSD, dist, perShare, byRisk, byCap: isFinite(byCap) ? byCap : null, shares,
+      limitedBy: byCap < byRisk ? 'cap' : 'risk',
+      posValue: shares * i.entry, posPct: shares * i.entry / i.acct,
+      actualRisk: shares * perShare, actualRiskPct: shares * perShare / i.acct, stopPct: dist / i.entry
+    };
+  }
+  function rr(i) {
+    const side = i.side === 'short' ? -1 : 1, risk = side * (i.entry - i.stop), reward = side * (i.target - i.entry);
+    if (!(risk > 0) || !(reward > 0)) return null;
+    const R = reward / risk;
+    return { risk, reward, R, breakevenWin: 1 / (1 + R) };
+  }
+  const atrStop = (entry, atr, mult, side) => side === 'short' ? entry + atr * mult : entry - atr * mult;
+  function optionSize(i) {
+    if (!(i.acct > 0) || !(i.riskPct > 0) || !(i.maxLoss > 0)) return null;
+    const budget = i.acct * i.riskPct / 100 * (i.event ? 0.5 : 1);
+    const contracts = Math.floor(budget / i.maxLoss + EPS);
+    return { budget, contracts, risk: contracts * i.maxLoss, riskPct: contracts * i.maxLoss / i.acct, oneContractPct: i.maxLoss / i.acct };
+  }
+  function budget(i) {
+    const dailyLimit = i.acct * i.dailyLimitPct / 100, lossToday = Math.max(0, -(i.realized || 0)), open = Math.max(0, i.openRisk || 0);
+    const dailyLeft = Math.max(0, dailyLimit - lossToday - open);       // если все сделки, открытые сегодня, закроются по стопу
+    // портфель: суммарный макс. убыток всех открытых позиций (включая многодневные); не задан — берём риск сделок дня
+    const portOpen = Math.max(open, i.portOpen == null || i.portOpen === '' ? open : Math.max(0, +i.portOpen || 0));
+    const portCap = i.acct * i.portfolioCapPct / 100, portLeft = Math.max(0, portCap - portOpen);
+    const room = Math.min(dailyLeft, portLeft);
+    return { dailyLimit, lossToday, open, portOpen, dailyLeft, portCap, portLeft, room,
+             trades: i.nextRisk > 0 ? Math.floor(room / i.nextRisk + EPS) : null,
+             stopTrading: lossToday >= dailyLimit - EPS, usedPct: dailyLimit > 0 ? Math.min(1, (lossToday + open) / dailyLimit) : 1 };
+  }
+  return { stockSize, rr, atrStop, optionSize, budget };
+})();
+/*ENGINE-END*/
+
+(() => {
+'use strict';
+const S = Sizer, $ = s => document.querySelector(s);
+const usd = v => (v < -0.5 ? '−' : '') + '$' + Math.abs(v).toLocaleString('ru-RU', { maximumFractionDigits: 0 });
+const usd2 = v => '$' + v.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct = v => (v * 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + '%';
+const int = v => v.toLocaleString('ru-RU', { maximumFractionDigits: 0 });
+const clone = o => JSON.parse(JSON.stringify(o));
+const DEF = {
+  stock: { acct: 25000, riskPct: 1, side: 'long', entry: 50, stop: 48.80, target: 53.60, slip: 0.02, comm: 0, maxPos: 25000, atr: 1.50, atrMult: 1 },
+  option: { acct: 25000, riskPct: 2, maxLoss: 460, event: false },
+  day: { acct: 25000, dailyLimitPct: 3, realized: -200, openRisk: 500, portOpen: 2000, portfolioCapPct: 25, nextRisk: 250 }
+};
+let tab = 'stock', st = clone(DEF), last = null;
+const num = (id, label, v, step = 0.01) => `<div><label for="${id}">${label}</label><input type="number" id="${id}" value="${v}" step="${step}"></div>`;
+
+function renderForm() {
+  const o = st[tab]; let h = '';
+  if (tab === 'stock') {
+    h += `<div class="row">${num('acct', 'Размер счёта, $', o.acct, 100)}${num('riskPct', 'Риск на сделку, % счёта', o.riskPct, 0.1)}</div>
+      <div class="row one"><div><label>Направление</label><div class="seg" role="group"><button id="long" aria-pressed="${o.side === 'long'}">Лонг</button><button id="short" aria-pressed="${o.side === 'short'}">Шорт</button></div></div></div>
+      <div class="grp"><div class="gt">Цены</div>
+      <div class="row">${num('entry', 'Вход, $', o.entry)}${num('stop', 'Стоп, $', o.stop)}</div>
+      <div class="row">${num('target', 'Цель, $ (для R/R)', o.target)}<div></div></div></div>
+      <div class="grp"><div class="gt">Стоп по ATR (необязательно)</div>
+      <div class="row">${num('atr', 'ATR, $', o.atr)}${num('atrMult', 'Множитель', o.atrMult, 0.1)}</div>
+      <button class="act" id="useatr" type="button">Поставить стоп по ATR</button></div>
+      <div class="grp"><div class="gt">Издержки и лимиты</div>
+      <div class="row">${num('slip', 'Проскальзывание, $/акция', o.slip)}${num('comm', 'Комиссия, $/акция за сторону', o.comm, 0.001)}</div>
+      <div class="row one">${num('maxPos', 'Макс. размер позиции, $ (лимит покупательной способности)', o.maxPos, 100)}</div></div>
+      <div class="hint">Размер = риск в долларах / (расстояние до стопа + проскальзывание + комиссия туда-обратно), округление вниз. Лимит позиции задай по правилам своего счёта.</div>`;
+  }
+  if (tab === 'option') {
+    h += `<div class="row">${num('acct', 'Размер счёта, $', o.acct, 100)}${num('riskPct', 'Риск на конструкцию, % счёта', o.riskPct, 0.1)}</div>
+      <div class="row one">${num('maxLoss', 'Макс. убыток на 1 контракт конструкции, $', o.maxLoss, 1)}</div>
+      <label class="chk"><input type="checkbox" id="event" ${o.event ? 'checked' : ''}> Событийная сделка (отчёт, FOMC) — половина размера</label>
+      <div class="hint">Макс. убыток бери из калькулятора P/L LEXX: для дебетового спреда — дебет, для кредитного и кондора — ширина крыла минус кредит, для стрэдла — сумма премий. Правило курса: 1–2% счёта на конструкцию, событийные — вдвое меньше.</div>`;
+  }
+  if (tab === 'day') {
+    h += `<div class="row">${num('acct', 'Размер счёта, $', o.acct, 100)}${num('dailyLimitPct', 'Дневной лимит убытка, % счёта', o.dailyLimitPct, 0.1)}</div>
+      <div class="row">${num('realized', 'Реализовано за день, $ (убыток со знаком −)', o.realized, 1)}${num('openRisk', 'Риск сделок, открытых сегодня (до стопов), $', o.openRisk, 1)}</div>
+      <div class="row">${num('portOpen', 'Суммарный открытый риск всех позиций (макс. убыток), $', o.portOpen, 1)}</div>
+      <div class="row">${num('portfolioCapPct', 'Лимит суммарного открытого риска, %', o.portfolioCapPct, 1)}${num('nextRisk', 'Риск следующей сделки, $', o.nextRisk, 1)}</div>
+      <div class="hint">Дневной лимит (Раздел 5.3): реализованный убыток дня + риск сделок, открытых сегодня, если они закроются по стопам. Многодневные позиции (кондоры, спреды) учитываются в лимите портфеля. Дневная прибыль лимит не увеличивает — это сознательно консервативно.</div>`;
+  }
+  $('#form').innerHTML = h;
+  $('#form').querySelectorAll('input[type=number]').forEach(el => el.addEventListener('input', e => { const v = parseFloat(e.target.value); if (isFinite(v)) { st[tab][e.target.id] = v; update(); } }));
+  if (tab === 'stock') {
+    $('#long').onclick = () => { st.stock.side = 'long'; flipStop(); };
+    $('#short').onclick = () => { st.stock.side = 'short'; flipStop(); };
+    $('#useatr').onclick = () => { const o = st.stock; o.stop = Math.round(S.atrStop(o.entry, o.atr, o.atrMult, o.side) * 100) / 100; renderForm(); update(); };
+  }
+  if (tab === 'option') $('#event').onchange = e => { st.option.event = e.target.checked; update(); };
+}
+function flipStop() {       // при смене направления зеркалим стоп и цель вокруг входа
+  const o = st.stock, d = Math.abs(o.entry - o.stop), t = Math.abs(o.target - o.entry);
+  o.stop = Math.round((o.side === 'long' ? o.entry - d : o.entry + d) * 100) / 100;
+  o.target = Math.round((o.side === 'long' ? o.entry + t : o.entry - t) * 100) / 100;
+  renderForm(); update();
+}
+const cell = (k, v, s, cls = '') => `<div><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></div>`;
+const chk = rows => rows.map(x => `<div class="check"><span class="dot ${x.na ? 'na' : (x.ok ? 'ok' : 'bad')}"></span><span>${x.t}</span><span class="r">${x.r}</span></div>`).join('');
+const bar = (frac, cls, l, r) => `<div class="barlbl"><span>${l}</span><span>${r}</span></div><div class="bar"><i class="${cls}" style="width:${Math.min(100, frac * 100)}%"></i></div>`;
+
+function update() {
+  const o = st[tab]; $('#errbox').innerHTML = '';
+  if (tab === 'stock') {
+    const z = S.stockSize(o);
+    if (z.errors.length) { $('#errbox').innerHTML = `<div class="err">${z.errors.join(' ')}</div>`; $('#hero').innerHTML = ''; $('#readout').innerHTML = ''; $('#barwrap').innerHTML = ''; $('#checks').innerHTML = ''; $('#tbl thead').innerHTML = ''; $('#tbl tbody').innerHTML = ''; last = null; return; }
+    const q = S.rr(o); last = `${z.shares}`;
+    $('#rtitle').textContent = `${o.side === 'long' ? 'Лонг' : 'Шорт'} · риск ${pct(o.riskPct / 100)} счёта`;
+    $('#hero').innerHTML = `<span class="big">${int(z.shares)}</span><span class="unit">акций</span><span class="sub">${z.shares === 0 ? 'Стоп слишком далеко для заданного риска — сузь стоп или уменьши размер ожиданий.' : `Ограничено ${z.limitedBy === 'cap' ? 'лимитом размера позиции — риск меньше заданного' : 'риском на сделку'}. Позиция ${usd(z.posValue)}.`}</span>`;
+    $('#readout').innerHTML = [
+      cell('Риск по плану', usd(z.riskUSD), `${pct(o.riskPct / 100)} от ${usd(o.acct)}`),
+      cell('Фактический риск', usd(z.actualRisk), `${pct(z.actualRiskPct)} счёта, с издержками`, 'loss'),
+      cell('Риск на акцию', usd2(z.perShare), `стоп ${usd2(z.dist)} (${pct(z.stopPct)}) + издержки`),
+      cell('Размер позиции', usd(z.posValue), `${pct(z.posPct)} счёта`),
+      q ? cell('R/R до цели', q.R.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' R', `прибыль ${usd(q.reward * z.shares)} · нужен winrate ≥ ${pct(q.breakevenWin)}`, 'profit') : cell('R/R до цели', '—', 'цель не за входом по направлению')
+    ].join('');
+    $('#barwrap').innerHTML = o.maxPos > 0 ? bar(z.posValue / o.maxPos, z.posValue / o.maxPos > 0.9 ? 'warn' : '', 'Использование лимита позиции', `${usd(z.posValue)} из ${usd(o.maxPos)}`) : '';
+    const atrRatio = o.atr > 0 ? z.dist / o.atr : null;
+    $('#checks').innerHTML = chk([
+      { ok: o.riskPct <= 1, t: 'Риск на сделку в акциях ≤ 1% счёта (ориентир для внутридневной торговли)', r: pct(o.riskPct / 100) },
+      { ok: z.actualRisk <= z.riskUSD + 1e-6, t: 'Фактический риск с издержками не выше планового', r: usd(z.actualRisk) },
+      { ok: z.shares > 0, t: 'Размер больше нуля', r: int(z.shares) },
+      { ok: !q || q.R >= 2, t: 'R/R до цели ≥ 2', r: q ? q.R.toFixed(2) : 'нет цели' },
+      atrRatio == null ? { na: true, t: 'Стоп относительно ATR', r: 'укажи ATR' } :
+        { ok: atrRatio >= 0.5, t: 'Стоп не внутри шума: расстояние ≥ 0.5 ATR', r: atrRatio.toFixed(2) + ' ATR' },
+      { na: true, t: 'Гэп через стоп возможен: на отчётах и новостях реальный убыток бывает больше расчётного', r: 'помни' }
+    ]);
+    // таблица: размер при разном риске
+    $('#ttitle').textContent = 'Размер при разном риске на сделку';
+    $('#tbl thead').innerHTML = '<tr><th>Риск, % счёта</th><th class="num">Риск, $</th><th class="num">Акций</th><th class="num">Позиция, $</th><th class="num">Прибыль до цели, брутто</th></tr>';
+    $('#tbl tbody').innerHTML = [0.25, 0.5, 0.75, 1, 1.5, 2].map(rp => {
+      const x = S.stockSize({ ...o, riskPct: rp }), cur = Math.abs(rp - o.riskPct) < 1e-9;
+      return `<tr class="${cur ? 'mark' : ''}"><td>${pct(rp / 100)}</td><td class="num">${usd(x.riskUSD)}</td><td class="num">${int(x.shares)}</td><td class="num">${usd(x.posValue)}</td><td class="num">${q ? usd(q.reward * x.shares) : '—'}</td></tr>`;
+    }).join('');
+  }
+  if (tab === 'option') {
+    const z = S.optionSize(o);
+    if (!z) { $('#errbox').innerHTML = '<div class="err">Заполни счёт, риск и максимальный убыток на контракт — все значения больше 0.</div>'; last = null; return; }
+    last = `${z.contracts}`;
+    $('#rtitle').textContent = `Опционная конструкция · риск ${pct(o.riskPct / 100)}${o.event ? ' · событийная, половина размера' : ''}`;
+    $('#hero').innerHTML = `<span class="big">${int(z.contracts)}</span><span class="unit">контр.</span><span class="sub">${z.contracts === 0 ? `Даже один контракт (${usd(o.maxLoss)}, ${pct(z.oneContractPct)} счёта) превышает бюджет — возьми конструкцию уже или на более дешёвом активе (Раздел 5.3 курса).` : `Суммарный максимальный убыток ${usd(z.risk)}.`}</span>`;
+    $('#readout').innerHTML = [
+      cell('Бюджет риска', usd(z.budget), o.event ? 'половина обычного — событие' : `${pct(o.riskPct / 100)} счёта`),
+      cell('Макс. убыток позиции', usd(z.risk), `${pct(z.riskPct)} счёта`, 'loss'),
+      cell('Один контракт', usd(o.maxLoss), `${pct(z.oneContractPct)} счёта`),
+      cell('Неиспользованный бюджет', usd(z.budget - z.risk), 'остаётся из-за округления вниз')
+    ].join('');
+    $('#barwrap').innerHTML = bar(z.budget > 0 ? z.risk / z.budget : 0, '', 'Использование бюджета', `${usd(z.risk)} из ${usd(z.budget)}`);
+    $('#checks').innerHTML = chk([
+      { ok: o.riskPct > 0 && o.riskPct <= 2, t: 'Риск на конструкцию ≤ 2% счёта (Раздел 5.3: 1–2%, на старте 1%)', r: pct(o.riskPct / 100) },
+      { ok: z.contracts > 0, t: 'Хотя бы один контракт помещается в бюджет', r: int(z.contracts) },
+      { na: true, t: 'Позиции на SPY, QQQ и SPX — одна ставка: суммарный риск по ним считай вместе', r: 'корреляция' },
+      { na: true, t: 'Суммарный открытый риск портфеля ≤ 20–25% — проверь во вкладке «Дневной лимит»', r: 'портфель' }
+    ]);
+    $('#ttitle').textContent = 'Сколько контрактов при разном риске';
+    $('#tbl thead').innerHTML = '<tr><th>Риск, % счёта</th><th class="num">Бюджет</th><th class="num">Контрактов</th><th class="num">Макс. убыток</th></tr>';
+    $('#tbl tbody').innerHTML = [0.5, 1, 1.5, 2, 3].map(rp => { const x = S.optionSize({ ...o, riskPct: rp }), cur = Math.abs(rp - o.riskPct) < 1e-9;
+      return `<tr class="${cur ? 'mark' : ''}"><td>${pct(rp / 100)}${rp > 2 ? ' <span style="color:var(--loss)">— выше лимита 2%</span>' : ''}</td><td class="num">${usd(x.budget)}</td><td class="num">${int(x.contracts)}</td><td class="num">${usd(x.risk)}</td></tr>`; }).join('');
+  }
+  if (tab === 'day') {
+    const z = S.budget(o); last = z.trades == null ? '' : `${z.trades}`;
+    $('#rtitle').textContent = 'Дневной лимит и открытый риск';
+    $('#hero').innerHTML = z.stopTrading
+      ? `<span class="big" style="color:var(--loss)">Стоп</span><span class="unit">на сегодня</span><span class="sub">Дневной лимит убытка исчерпан реализованным убытком. Новых сделок сегодня нет.</span>`
+      : `<span class="big">${z.trades == null ? '—' : int(z.trades)}</span><span class="unit">сделок</span><span class="sub">Столько сделок с риском ${usd(o.nextRisk)} ещё помещается в остаток ${usd(z.room)}.</span>`;
+    $('#readout').innerHTML = [
+      cell('Дневной лимит', usd(z.dailyLimit), `${pct(o.dailyLimitPct / 100)} счёта`),
+      cell('Убыток за день', usd(z.lossToday), 'реализованный', 'loss'),
+      cell('Риск сделок дня', usd(z.open), 'если их стопы сработают'),
+      cell('Остаток дня', usd(z.dailyLeft), 'лимит − убыток − риск сделок дня', z.dailyLeft > 0 ? 'profit' : 'loss'),
+      cell('Остаток по портфелю', usd(z.portLeft), `лимит ${pct(o.portfolioCapPct / 100)} = ${usd(z.portCap)}, занято ${usd(z.portOpen)}`)
+    ].join('');
+    $('#barwrap').innerHTML = bar(z.usedPct, z.usedPct >= 1 ? 'bad' : z.usedPct > 0.7 ? 'warn' : '', 'Дневной лимит занят (убыток + риск сделок дня)', pct(z.usedPct));
+    $('#checks').innerHTML = chk([
+      { ok: !z.stopTrading, t: 'Дневной лимит не исчерпан', r: usd(z.lossToday) + ' / ' + usd(z.dailyLimit) },
+      { ok: z.usedPct <= 0.7, t: 'Занято не больше 70% дневного лимита', r: pct(z.usedPct) },
+      { ok: z.portOpen <= z.portCap, t: 'Суммарный открытый риск в пределах лимита портфеля', r: usd(z.portOpen) },
+      { ok: z.trades == null || z.trades >= 1, t: 'Следующая сделка помещается в остаток', r: z.trades == null ? '—' : int(z.trades) }
+    ]);
+    $('#ttitle').textContent = 'Как меняется остаток после каждой сделки по стопу';
+    $('#tbl thead').innerHTML = '<tr><th>Стопов подряд</th><th class="num">Убыток за день</th><th class="num">Остаток дня</th><th class="num">Состояние</th></tr>';
+    const rows = []; for (let k = 0; k <= 5; k++) { const x = S.budget({ ...o, realized: (o.realized || 0) - k * o.nextRisk });
+      rows.push(`<tr class="${k === 0 ? 'mark' : ''}"><td>${k === 0 ? 'сейчас' : k}</td><td class="num">${usd(x.lossToday)}</td><td class="num">${usd(x.dailyLeft)}</td><td class="num">${x.stopTrading ? 'стоп на день' : x.dailyLeft < o.nextRisk ? 'новых сделок нет' : 'можно торговать'}</td></tr>`); }
+    $('#tbl tbody').innerHTML = rows.join('');
+  }
+}
+
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', 'false')); b.setAttribute('aria-selected', 'true');
+  tab = b.dataset.tab; renderForm(); update(); }));
+$('#reset').onclick = () => { st[tab] = clone(DEF[tab]); renderForm(); update(); };
+$('#copy').onclick = async () => { if (last == null) return; try { await navigator.clipboard.writeText(last); $('#copy').textContent = 'Скопировано'; } catch { $('#copy').textContent = 'Не удалось скопировать'; } setTimeout(() => $('#copy').textContent = 'Скопировать размер', 1400); };
+renderForm(); update();
+})();
+</script>
+</body>
+</html>

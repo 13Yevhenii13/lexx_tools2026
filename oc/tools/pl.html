@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEXX International — Калькулятор P/L опционных конструкций</title>
+<style>
+  :root{--navy:#0A2540;--accent:#1E88E5;--profit:#10B981;--loss:#EF4444;--ink:#1F2937;--muted:#6B7280;--line:#D6DEE6;--bg:#EEF2F6;--panel:#fff}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+  body{display:flex;flex-direction:column;min-height:100vh}
+  header.brand{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+  header.brand .name{font-weight:600;letter-spacing:.08em}
+  header.brand .title{color:#C9D6E3;font-size:14px}
+  header.brand .ver{margin-left:auto;color:#8FA6BF;font-size:12px}
+  main{display:grid;grid-template-columns:360px 1fr;gap:20px;padding:20px 24px;flex:1;max-width:1400px;width:100%;margin:0 auto}
+  @media (max-width:900px){main{grid-template-columns:1fr;padding:14px}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+  .panel h2{font-size:14px;font-weight:600;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--navy)}
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;border:0;background:none;padding:11px 8px;font:inherit;font-size:13.5px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button[aria-selected="true"]{color:var(--navy);font-weight:600;border-bottom-color:var(--accent)}
+  .tabs button:focus-visible,button.act:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .form{padding:14px 16px 16px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .row.one{grid-template-columns:1fr}
+  label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+  input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:15px;color:var(--ink);background:#fff;font-variant-numeric:tabular-nums}
+  input[type=number]:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+  .leg{border-top:1px dashed var(--line);padding-top:10px;margin-top:6px}
+  .legtitle{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:8px;display:flex;justify-content:space-between}
+  .side.buy{color:var(--profit)} .side.sell{color:var(--loss)} .side{font-weight:500}
+  .legiv{font-size:12.5px;color:var(--muted);margin:-4px 0 6px;font-variant-numeric:tabular-nums}
+  .legiv.bad{color:#B91C1C}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .right{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--line)}
+  .readout+.readout{border-top:1px solid var(--line)}
+  .readout div{padding:12px 16px;border-right:1px solid var(--line)}
+  .readout div:last-child{border-right:0}
+  .readout .k{font-size:12.5px;color:var(--muted)}
+  .readout .v{font-size:21px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+  .readout.small .v{font-size:17px}
+  .readout .v.sm{font-size:16px}
+  .readout .v.profit{color:var(--profit)} .readout .v.loss{color:var(--loss)}
+  .readout .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .chartwrap{padding:12px 16px 0}
+  canvas{width:100%;height:auto;display:block;touch-action:none}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;padding:6px 16px 4px;font-size:12.5px;color:var(--muted)}
+  .legend i{display:inline-block;width:24px;height:0;border-top:3px solid var(--navy);vertical-align:middle;margin-right:6px}
+  .legend i.d{border-top:3px dashed var(--accent)}
+  .sliders{padding:8px 16px 14px;display:grid;gap:8px}
+  .srow{display:grid;grid-template-columns:170px 1fr 190px;gap:12px;align-items:center}
+  @media (max-width:640px){.srow{grid-template-columns:1fr}}
+  .srow label{margin:0}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .srow .val{font-variant-numeric:tabular-nums;font-weight:600;color:var(--navy);text-align:right;font-size:14px}
+  .srow .val span{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 16px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500;font-size:12.5px}
+  td.num,th.num{text-align:right}
+  td.pos{color:var(--profit);font-weight:600} td.neg{color:var(--loss);font-weight:600}
+  tr.mark td{background:#F5F9FD}
+  .checks{padding:12px 16px;display:grid;gap:8px}
+  .check{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;font-size:13.5px}
+  .check .dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
+  .dot.ok{background:var(--profit)} .dot.bad{background:var(--loss)} .dot.na{background:var(--line)}
+  .check .r{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .actions{display:flex;gap:10px;padding:0 16px 16px;flex-wrap:wrap}
+  button.act{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:4px;font:inherit;font-size:13.5px;color:var(--navy);cursor:pointer}
+  button.act:hover{border-color:var(--accent)}
+  footer{padding:14px 24px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);background:#fff}
+
+  @media(max-width:480px){table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+</style>
+</head>
+<body>
+<header class="brand">
+  <span class="name">LEXX International</span>
+  <span class="title">Калькулятор P/L опционных конструкций</span>
+  <span class="ver">к курсу «Торговля опционами»</span>
+</header>
+
+<main>
+  <section class="panel" aria-label="Параметры конструкции">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="vertical">Вертикальный спред</button>
+      <button role="tab" aria-selected="false" data-tab="condor">Iron Condor</button>
+      <button role="tab" aria-selected="false" data-tab="straddle">Straddle / Strangle</button>
+    </div>
+    <div class="form" id="form"></div>
+  </section>
+
+  <div class="right">
+    <section class="panel" aria-label="Результат">
+      <h2 id="rtitle">Профиль позиции</h2>
+      <div class="readout" id="readout"></div>
+      <div class="readout small" id="greeks"></div>
+      <div class="chartwrap"><canvas id="chart" width="1000" height="520" aria-label="График прибыли и убытка"></canvas></div>
+      <div class="legend"><span><i></i>на экспирации</span><span id="lgdate"><i class="d"></i>на выбранную дату</span></div>
+      <div class="sliders">
+        <div class="srow"><label for="scrub">Цена актива</label><input type="range" id="scrub" min="0" max="1000" value="500"><div class="val" id="scrubval">—</div></div>
+        <div class="srow"><label for="elapsed">Прошло дней</label><input type="range" id="elapsed" min="0" max="30" value="0" step="1"><div class="val" id="elapsedval">—</div></div>
+        <div class="srow"><label for="ivshift">Сдвиг IV, пунктов</label><input type="range" id="ivshift" min="-60" max="40" value="0" step="1"><div class="val" id="ivshiftval">—</div></div>
+      </div>
+      <div class="actions">
+        <button class="act" id="png">Сохранить график (PNG)</button>
+        <button class="act" id="reset">Сбросить к примеру из курса</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Проверки перед входом">
+      <h2>Проверки перед входом — Раздел 5 курса</h2>
+      <div class="checks" id="checks"></div>
+    </section>
+
+    <section class="panel" aria-label="Сценарии">
+      <h2>Сценарии</h2>
+      <table id="scen"><thead><tr><th>Цена актива</th><th>Что происходит</th><th class="num">P/L на экспирации</th><th class="num">P/L на дату</th></tr></thead><tbody></tbody></table>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Модель: Блэк-Шоулз, IV каждой ноги рассчитывается из введённой премии и держится постоянной по страйку при движении цены. Кривая «на дату» и вероятности — оценка, а не прогноз; на событиях IV меняется скачком — для этого есть ползунок сдвига IV.
+  Ставку вводи текущую; для сроков до 60 дней её влияние минимально (Раздел 3.6). Данные не покидают браузер.
+</footer>
+
+<script>
+/*ENGINE-START*/
+const Engine = (() => {
+  const INV_SQRT2PI = 0.3989422804014327;
+  const normPdf = x => INV_SQRT2PI * Math.exp(-0.5 * x * x);
+  function normCdf(x) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(x));
+    const p = normPdf(x) * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return x >= 0 ? 1 - p : p;
+  }
+  const intrinsic = (type, S, K) => type === 'call' ? Math.max(S - K, 0) : Math.max(K - S, 0);
+  function d1d2(S, K, T, r, v) {
+    const sq = v * Math.sqrt(T);
+    const d1 = (Math.log(S / K) + (r + 0.5 * v * v) * T) / sq;
+    return [d1, d1 - sq];
+  }
+  function bs(type, S, K, T, r, v) {
+    if (!(T > 0) || !(v > 0) || !(S > 0)) return intrinsic(type, S, K);
+    const [d1, d2] = d1d2(S, K, T, r, v), df = Math.exp(-r * T);
+    return type === 'call' ? S * normCdf(d1) - K * df * normCdf(d2) : K * df * normCdf(-d2) - S * normCdf(-d1);
+  }
+  function greeks(type, S, K, T, r, v) {
+    if (!(T > 0) || !(v > 0)) {
+      const itm = type === 'call' ? S > K : S < K;
+      return { delta: itm ? (type === 'call' ? 1 : -1) : 0, gamma: 0, theta: 0, vega: 0 };
+    }
+    const [d1, d2] = d1d2(S, K, T, r, v), sq = Math.sqrt(T), pdf = normPdf(d1), df = Math.exp(-r * T);
+    const delta = type === 'call' ? normCdf(d1) : normCdf(d1) - 1;
+    const gamma = pdf / (S * v * sq);
+    const vega = S * pdf * sq / 100;                    // $ на 1 пункт IV, на акцию
+    const thetaYr = type === 'call'
+      ? -S * pdf * v / (2 * sq) - r * K * df * normCdf(d2)
+      : -S * pdf * v / (2 * sq) + r * K * df * normCdf(-d2);
+    return { delta, gamma, theta: thetaYr / 365, vega }; // тета — $ в календарный день, на акцию
+  }
+  function impliedVol(type, price, S, K, T, r) {
+    if (!(T > 0) || !(price > 0)) return null;
+    const lower = type === 'call' ? Math.max(S - K * Math.exp(-r * T), 0) : Math.max(K * Math.exp(-r * T) - S, 0);
+    if (price <= lower + 1e-9) return null;
+    let lo = 1e-4, hi = 8;
+    if (bs(type, S, K, T, r, hi) < price) return null;
+    for (let i = 0; i < 120; i++) { const m = (lo + hi) / 2; if (bs(type, S, K, T, r, m) > price) hi = m; else lo = m; }
+    return (lo + hi) / 2;
+  }
+  // legs: [{type:'call'|'put', k, q:+1|-1, prem}]  (q>0 куплена, q<0 продана), всё на одну акцию
+  const netPrem = legs => legs.reduce((a, l) => a - l.q * l.prem, 0);          // + кредит, − дебет
+  const payoffExp = (legs, S) => legs.reduce((a, l) => a + l.q * intrinsic(l.type, S, l.k), netPrem(legs));
+  const strikes = legs => [...new Set(legs.map(l => l.k))].sort((a, b) => a - b);
+  function breakevens(legs) {
+    const ks = strikes(legs), far = ks[ks.length - 1] * 3 + 10 * Math.abs(netPrem(legs)) + 10;
+    const pts = [0, ...ks, far], f = pts.map(x => payoffExp(legs, x)), out = [];
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], fa = f[i - 1], fb = f[i];
+      if ((fa < 0 && fb > 0) || (fa > 0 && fb < 0)) out.push(a - fa * (b - a) / (fb - fa));
+      else if (fb === 0 && i < pts.length - 1) { const fn = f[i + 1]; if ((fa < 0 && fn > 0) || (fa > 0 && fn < 0)) out.push(b); }
+    }
+    return out;
+  }
+  function extremes(legs) {
+    const ks = strikes(legs), far = ks[ks.length - 1] * 2 + 10;
+    const vals = [0, ...ks, far].map(x => payoffExp(legs, x));
+    const slopeUp = payoffExp(legs, far + 1) - payoffExp(legs, far);
+    return {
+      maxProfit: slopeUp > 1e-9 ? Infinity : Math.max(...vals),
+      maxLoss: slopeUp < -1e-9 ? -Infinity : Math.min(...vals)
+    };
+  }
+  const calibrate = (legs, S, T, r) => legs.map(l => ({ ...l, iv: impliedVol(l.type, l.prem, S, l.k, T, r) }));
+  function valueAt(legs, S, T, r, ivShift = 0) {            // P/L на акцию при остатке срока T
+    return legs.reduce((a, l) => {
+      const v = l.iv == null ? null : Math.max(0.005, l.iv + ivShift);
+      return a + l.q * (v == null ? intrinsic(l.type, S, l.k) : bs(l.type, S, l.k, T, r, v));
+    }, netPrem(legs));
+  }
+  function positionGreeks(legs, S, T, r, mult) {
+    const g = { delta: 0, gamma: 0, theta: 0, vega: 0 };
+    for (const l of legs) {
+      const x = greeks(l.type, S, l.k, T, r, l.iv == null ? 0 : l.iv);
+      for (const k in g) g[k] += l.q * x[k] * mult;
+    }
+    return g;
+  }
+  function probAbove(S, x, T, r, v) {                        // риск-нейтральная P(S_T > x)
+    if (x <= 0) return 1;
+    if (!(T > 0) || !(v > 0)) return S > x ? 1 : 0;
+    return normCdf(d1d2(S, x, T, r, v)[1]);
+  }
+  function pop(legs, S, T, r, v) {                           // вероятность прибыли на экспирации
+    if (!(T > 0) || !(v > 0)) return null;
+    const edges = [0, ...breakevens(legs), Infinity];
+    let p = 0;
+    for (let i = 1; i < edges.length; i++) {
+      const a = edges[i - 1], b = edges[i];
+      const t = !isFinite(b) ? a * 1.5 + 1 : (a === 0 ? b / 2 : (a + b) / 2);
+      if (payoffExp(legs, t) > 0) p += probAbove(S, a, T, r, v) - (isFinite(b) ? probAbove(S, b, T, r, v) : 0);
+    }
+    return Math.min(1, Math.max(0, p));
+  }
+  function touch(legs, S, T, r) {                            // для проданных ног: P(закончить за страйком) и ≈ P(касания)
+    return legs.filter(l => l.q < 0 && l.iv != null).map(l => {
+      const up = probAbove(S, l.k, T, r, l.iv);
+      const beyond = l.type === 'call' ? up : 1 - up;
+      return { leg: l, beyond, touch: Math.min(1, 2 * beyond) };
+    });
+  }
+  // P(касания хотя бы одной короткой ноги). Короткие ноги кондора стоят по разные стороны цены: за срок цена почти никогда
+  // не успевает дойти до обеих, события почти несовместны → вероятность ≈ сумме (Монте-Карло: «обе» < 3%). Не произведение.
+  const touchAny = t => Math.min(1, t.reduce((a, x) => a + x.touch, 0));
+  return { normCdf, normPdf, bs, greeks, impliedVol, netPrem, payoffExp, breakevens, extremes,
+           calibrate, valueAt, positionGreeks, probAbove, pop, touch, touchAny, intrinsic };
+})();
+/*ENGINE-END*/
+
+(() => {
+'use strict';
+const E = Engine, $ = s => document.querySelector(s);
+const fmt$ = v => !isFinite(v) ? 'не ограничена' : (v < -0.5 ? '−' : '') + '$' + Math.abs(v).toLocaleString('ru-RU', { maximumFractionDigits: 0 });
+const fmtp = v => v.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct = v => ((Math.abs(v) < 0.0005 ? 0 : v) * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + '%';
+const clone = o => JSON.parse(JSON.stringify(o));
+
+const DEF = {
+  vertical: { kind: 'bullcall', S: 230.40, n: 1, dte: 30, rate: 4.0, acct: 25000, k1: 230, p1: 9.80, k2: 240, p2: 5.20 },
+  condor:   { S: 7718.60, n: 1, dte: 45, rate: 4.0, acct: 25000, sp: 7275, psp: 45.35, lp: 7250, plp: 42.72, sc: 8100, psc: 26.45, lc: 8125, plc: 22.01 },
+  straddle: { S: 201.26, n: 1, dte: 3, rate: 4.0, acct: 25000, kc: 202.5, pc: 12.80, kp: 202.5, pp: 12.77 }
+};
+const VK = {
+  bullcall: { name: 'Bull Call Debit Spread', legs: [['Купить Call', 'call', 1], ['Продать Call', 'call', -1]], ok: (a, b) => a < b, hint: 'Нижний страйк покупаешь, верхний продаёшь. Дебет.' },
+  bearput:  { name: 'Bear Put Debit Spread',  legs: [['Купить Put', 'put', 1], ['Продать Put', 'put', -1]],   ok: (a, b) => a > b, hint: 'Верхний страйк покупаешь, нижний продаёшь. Дебет.' },
+  bullput:  { name: 'Bull Put Credit Spread', legs: [['Продать Put', 'put', -1], ['Купить Put', 'put', 1]],   ok: (a, b) => a > b, hint: 'Верхний страйк продаёшь, нижний покупаешь как защиту. Кредит.' },
+  bearcall: { name: 'Bear Call Credit Spread', legs: [['Продать Call', 'call', -1], ['Купить Call', 'call', 1]], ok: (a, b) => a < b, hint: 'Нижний страйк продаёшь, верхний покупаешь как защиту. Кредит.' }
+};
+let tab = 'vertical', st = clone(DEF), ui = { elapsed: 0, ivShift: 0, scrub: null }, cur = null;
+
+const num = (id, label, val, step = 0.01) => `<div><label for="${id}">${label}</label><input type="number" id="${id}" value="${val}" step="${step}"></div>`;
+const legBlock = (i, title, side, buy, kId, kVal, pId, pVal, pLabel = 'Премия, $') =>
+  `<div class="leg"><div class="legtitle">${title} <span class="side ${buy ? 'buy' : 'sell'}">${side}</span></div>
+   <div class="row">${num(kId, 'Страйк', kVal, 0.5)}${num(pId, pLabel, pVal)}</div><div class="legiv" id="iv${i}"></div></div>`;
+
+function renderForm() {
+  const o = st[tab];
+  let h = '';
+  if (tab === 'vertical') {
+    const k = VK[o.kind];
+    h += `<div class="row one"><div><label for="kind">Тип спреда</label><select id="kind">${Object.entries(VK).map(([id, x]) => `<option value="${id}" ${id === o.kind ? 'selected' : ''}>${x.name}</option>`).join('')}</select></div></div>`;
+  }
+  h += `<div class="row">${num('S', 'Цена актива, $', o.S)}${num('n', 'Контрактов', o.n, 1)}</div>
+        <div class="row">${num('dte', 'Дней до экспирации', o.dte, 1)}${num('rate', 'Ставка, % годовых', o.rate, 0.1)}</div>`;
+  if (tab === 'vertical') {
+    const k = VK[o.kind];
+    h += legBlock(0, 'Нога 1', k.legs[0][0], k.legs[0][2] > 0, 'k1', o.k1, 'p1', o.p1);
+    h += legBlock(1, 'Нога 2', k.legs[1][0], k.legs[1][2] > 0, 'k2', o.k2, 'p2', o.p2);
+    h += `<div class="hint">${k.hint}</div>`;
+  }
+  if (tab === 'condor') {
+    h += legBlock(0, 'Short Put', 'продать', false, 'sp', o.sp, 'psp', o.psp, 'Премия получена, $');
+    h += legBlock(1, 'Long Put', 'купить — крыло', true, 'lp', o.lp, 'plp', o.plp, 'Премия уплачена, $');
+    h += legBlock(2, 'Short Call', 'продать', false, 'sc', o.sc, 'psc', o.psc, 'Премия получена, $');
+    h += legBlock(3, 'Long Call', 'купить — крыло', true, 'lc', o.lc, 'plc', o.plc, 'Премия уплачена, $');
+    h += `<div class="hint">Порядок: long put &lt; short put &lt; цена &lt; short call &lt; long call.</div>`;
+  }
+  if (tab === 'straddle') {
+    h += legBlock(0, 'Call', 'купить', true, 'kc', o.kc, 'pc', o.pc);
+    h += legBlock(1, 'Put', 'купить', true, 'kp', o.kp, 'pp', o.pp);
+    h += `<div class="hint">Одинаковые страйки — стрэдл, разные — стрэнгл. По умолчанию — закрытый кейс ORCL перед отчётом 10.06.2026 (недельная серия, 3 дня до экспирации).</div>`;
+  }
+  h += `<div class="leg"><div class="row one">${num('acct', 'Размер счёта, $ — для проверки риска', o.acct, 100)}</div></div>`;
+  $('#form').innerHTML = h;
+  $('#form').querySelectorAll('input,select').forEach(el => el.addEventListener('input', onInput));
+}
+function onInput(e) {
+  const o = st[tab], id = e.target.id;
+  if (id === 'kind') { o.kind = e.target.value; renderForm(); update(); return; }
+  const v = parseFloat(e.target.value); if (!isFinite(v)) return;
+  o[id] = v; update();
+}
+function legsOf() {
+  const o = st[tab];
+  if (tab === 'vertical') { const k = VK[o.kind]; return { name: k.name, legs: [
+    { type: k.legs[0][1], k: o.k1, q: k.legs[0][2], prem: o.p1 }, { type: k.legs[1][1], k: o.k2, q: k.legs[1][2], prem: o.p2 }] }; }
+  if (tab === 'condor') return { name: 'Iron Condor', legs: [
+    { type: 'put', k: o.sp, q: -1, prem: o.psp }, { type: 'put', k: o.lp, q: 1, prem: o.plp },
+    { type: 'call', k: o.sc, q: -1, prem: o.psc }, { type: 'call', k: o.lc, q: 1, prem: o.plc }] };
+  return { name: o.kc === o.kp ? 'Long Straddle' : 'Long Strangle', legs: [
+    { type: 'call', k: o.kc, q: 1, prem: o.pc }, { type: 'put', k: o.kp, q: 1, prem: o.pp }] };
+}
+
+function update() {
+  const o = st[tab], T = Math.max(o.dte, 0) / 365, r = (o.rate || 0) / 100, mult = 100 * (o.n || 1);
+  const L = legsOf(), legs = E.calibrate(L.legs, o.S, T, r);
+  legs.forEach((l, i) => {
+    const el = $('#iv' + i); if (!el) return;
+    if (l.iv == null) { el.textContent = 'IV не считается: премия не выше внутренней стоимости или срок 0 — проверь ввод'; el.className = 'legiv bad'; }
+    else { const g = E.greeks(l.type, o.S, l.k, T, r, l.iv); el.textContent = `IV ноги ${pct(l.iv)} · дельта ${g.delta.toFixed(2)}`; el.className = 'legiv'; }
+  });
+  const dmax = Math.max(0, Math.round(o.dte)); $('#elapsed').max = dmax; if (ui.elapsed > dmax) ui.elapsed = dmax; $('#elapsed').value = ui.elapsed;
+  const Trem = Math.max(0, o.dte - ui.elapsed) / 365, dv = ui.ivShift / 100;
+  const be = E.breakevens(legs), ext = E.extremes(legs), npS = E.netPrem(legs);
+  const ivs = legs.filter(l => l.iv != null), shortIvs = ivs.filter(l => l.q < 0);
+  const sigPop = (shortIvs.length ? shortIvs : ivs).reduce((a, l) => a + l.iv, 0) / Math.max(1, (shortIvs.length ? shortIvs : ivs).length) || null;
+  const popv = sigPop ? E.pop(legs, o.S, T, r, sigPop) : null;
+  const G = E.positionGreeks(legs, o.S, T, r, mult), tch = E.touch(legs, o.S, T, r);
+  const ks = legs.map(l => l.k), lo = Math.min(...ks, ...be), hi = Math.max(...ks, ...be);
+  const span = Math.max(hi - lo, o.S * 0.08) + 1.5 * Math.abs(npS);
+  const xmin = Math.max(0, Math.min(lo, o.S) - span * 0.6), xmax = Math.max(hi, o.S) + span * 0.6;
+  const N = 600, xs = [], ye = [], yd = [];
+  for (let i = 0; i <= N; i++) { const x = xmin + (xmax - xmin) * i / N; xs.push(x); ye.push(E.payoffExp(legs, x) * mult); yd.push(E.valueAt(legs, x, Trem, r, dv) * mult); }
+  cur = { L, legs, o, T, Trem, r, dv, mult, be, ext, np: npS * mult, popv, G, tch, xmin, xmax, xs, ye, yd, showDate: Trem > 0 || dv !== 0 };
+  if (ui.scrub == null || ui.scrub < xmin || ui.scrub > xmax) ui.scrub = o.S;
+  $('#scrub').value = Math.round((ui.scrub - xmin) / (xmax - xmin) * 1000);
+  $('#elapsedval').innerHTML = `${ui.elapsed} дн.<span>до экспирации: ${Math.max(0, Math.round(o.dte - ui.elapsed))} дн.</span>`;
+  $('#ivshiftval').innerHTML = `${ui.ivShift > 0 ? '+' : ''}${ui.ivShift} п.<span>${ui.ivShift < 0 ? 'сжатие IV (как после события)' : ui.ivShift > 0 ? 'рост IV (страх)' : 'IV как на входе'}</span>`;
+  $('#lgdate').innerHTML = `<i class="d"></i>через ${ui.elapsed} дн.${ui.ivShift ? `, IV ${ui.ivShift > 0 ? '+' : ''}${ui.ivShift} п.` : ''}`;
+  renderReadout(); renderChecks(); renderScen(); draw();
+}
+
+function renderReadout() {
+  const { L, legs, o, be, ext, np, popv, G, mult } = cur, isCredit = np > 0, capital = Math.abs(ext.maxLoss), n = o.n || 1;
+  const cells = [
+    { k: isCredit ? 'Получено (кредит)' : 'Уплачено (дебет)', v: fmt$(Math.abs(np)), s: `${fmtp(Math.abs(np) / 100 / n)} на контракт` },
+    { k: 'Макс. прибыль', v: fmt$(ext.maxProfit * mult), s: isFinite(ext.maxProfit) ? `ROI ${pct(ext.maxProfit * mult / Math.max(capital * mult, 1))}` : 'вверх без потолка', cls: 'profit' },
+    { k: 'Макс. убыток', v: fmt$(ext.maxLoss * mult), s: `капитал в риске ${fmt$(capital * mult)}`, cls: 'loss' },
+    { k: be.length > 1 ? 'Брейкивены' : 'Брейкивен', cls: be.length > 1 ? 'sm' : '', v: be.length ? be.map(b => '$' + fmtp(b)).join(' / ') : '—', s: be.length ? 'от цены: ' + be.map(b => pct((b - o.S) / o.S)).join(' / ') : 'позиция не пересекает ноль' },
+    { k: 'Вероятность прибыли', v: popv == null ? '—' : pct(popv), s: 'на экспирации, по IV ног' }
+  ];
+  if (tab === 'condor') { const w = Math.max(o.sp - o.lp, o.lc - o.sc), cr = np / 100 / n; cells.push({ k: 'Кредит к крылу', v: pct(cr / w), s: `крыло ${fmtp(w)} · норма ≥ 20–25%` }); }
+  if (tab === 'straddle') { const prem = Math.abs(np) / 100 / n; cells.push({ k: 'Implied move', v: pct(prem / o.S), s: `±${fmtp(prem)} к моменту выхода` }); }
+  if (tab === 'vertical') { const w = Math.abs(o.k1 - o.k2); cells.push({ k: 'Ширина спреда', v: fmtp(w), s: `${isCredit ? 'кредит' : 'дебет'} ${pct(Math.abs(np) / 100 / n / w)} от ширины` }); }
+  $('#readout').innerHTML = cells.map(c => `<div><div class="k">${c.k}</div><div class="v ${c.cls || ''}">${c.v}</div><div class="s">${c.s}</div></div>`).join('');
+  const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+  $('#greeks').innerHTML = [
+    { k: 'Дельта позиции', v: sgn(G.delta), s: 'как столько акций' },
+    { k: 'Тета', v: sgn(G.theta) + ' $/день', s: G.theta >= 0 ? 'время работает на тебя' : 'время работает против' },
+    { k: 'Вега', v: sgn(G.vega) + ' $/п. IV', s: G.vega >= 0 ? 'рост IV — плюс' : 'рост IV — минус' },
+    { k: 'Гамма', v: (G.gamma > 0 ? '+' : G.gamma < 0 ? '−' : '') + Math.abs(G.gamma).toLocaleString('ru-RU', { maximumFractionDigits: 3 }), s: 'изменение дельты на $1' }
+  ].map(c => `<div><div class="k">${c.k}</div><div class="v">${c.v}</div><div class="s">${c.s}</div></div>`).join('');
+  $('#rtitle').textContent = `${L.name} · ${n} контр. · ${Math.round(o.dte)} дн. до экспирации`;
+}
+
+function renderChecks() {
+  const { legs, o, ext, np, tch, mult } = cur, risk = Math.abs(ext.maxLoss) * mult, rr = o.acct > 0 ? risk / o.acct : NaN, rows = [];
+  const add = (ok, txt, r, na) => rows.push({ ok, txt, r, na });
+  const lim = tab === 'straddle' ? 0.01 : 0.02;
+  add(isFinite(rr) && rr <= lim, tab === 'straddle' ? 'Риск событийной сделки ≤ 1% счёта (половина обычного, Раздел 5.3)' : 'Риск на сделку ≤ 2% счёта (Раздел 5.3: 1–2%)', isFinite(rr) ? pct(rr) : 'укажи счёт');
+  add(legs.every(l => l.iv != null), 'Премии согласованы с ценой и сроком (IV каждой ноги рассчитывается)', legs.every(l => l.iv != null) ? 'да' : 'проверь премии');
+  if (tab === 'vertical') {
+    const k = VK[o.kind], credit = o.kind === 'bullput' || o.kind === 'bearcall';
+    add(k.ok(o.k1, o.k2), 'Страйки в правильном порядке для выбранного типа', k.ok(o.k1, o.k2) ? 'да' : 'нарушен');
+    add((np > 0) === credit, credit ? 'Конструкция кредитная — получен кредит' : 'Конструкция дебетовая — уплачен дебет', np > 0 ? 'кредит' : 'дебет');
+    if (credit && tch[0]) { const d = Math.abs(E.greeks(tch[0].leg.type, o.S, tch[0].leg.k, cur.T, cur.r, tch[0].leg.iv).delta);
+      add(d >= 0.10 && d <= 0.30, `Короткая нога на дельте 0.10–0.30; вероятность касания ≈ ${pct(tch[0].touch)}`, d.toFixed(2)); }
+    if (!credit) { const lg = legs.find(l => l.q > 0); if (lg && lg.iv != null) { const d = Math.abs(E.greeks(lg.type, o.S, lg.k, cur.T, cur.r, lg.iv).delta);
+      add(d >= 0.45, 'Длинная нога ATM или ITM (дельта ≥ 0.45) — не лотерея', d.toFixed(2)); } }
+    add(o.dte >= 25 && o.dte <= 45, 'Срок 25–45 дней (Раздел 4.2)', Math.round(o.dte) + ' дн.');
+  }
+  if (tab === 'condor') {
+    const ord = o.lp < o.sp && o.sp < o.S && o.S < o.sc && o.sc < o.lc, w = Math.max(o.sp - o.lp, o.lc - o.sc), cr = np / mult;
+    add(ord, 'Порядок: long put < short put < цена < short call < long call', ord ? 'да' : 'нарушен');
+    add(cr / w >= 0.20, 'Кредит ≥ 20% ширины крыла', pct(cr / w));
+    const ds = tch.map(t => Math.abs(E.greeks(t.leg.type, o.S, t.leg.k, cur.T, cur.r, t.leg.iv).delta));
+    add(ds.length === 2 && ds.every(d => d <= 0.25), 'Короткие ноги на дельте ≤ 0.20–0.25', ds.map(d => d.toFixed(2)).join(' / ') || '—');
+    add(tch.length === 2 && tch.every(t => t.touch <= 0.40), 'Касание каждой стороны ≤ 40% (≈ дельта ≤ 0.20)', tch.map(t => pct(t.touch)).join(' / ') || '—');
+    add(true, 'Хотя бы одна сторона будет протестирована — столько сделок потребуют решения по дороге (Раздел 3.1)', pct(E.touchAny(tch)), true);
+    add(o.dte >= 40 && o.dte <= 45, 'Срок 40–45 дней: выход за 21 день (Раздел 4.3)', Math.round(o.dte) + ' дн.');
+  }
+  if (tab === 'straddle') {
+    add(true, 'Сравнил implied move с историей тикера (OptionSlam, 4+ отчёта)', pct(Math.abs(np) / mult / o.S), true);
+    add(true, 'Выбрал подход: А — выход до события, Б — удержание через событие (Раздел 4.4)', 'вручную', true);
+    const sp = Math.abs(o.kc - o.kp) / o.S;
+    add(o.kc === o.kp || sp <= 0.12, o.kc === o.kp ? 'Стрэдл: страйки совпадают' : 'Стрэнгл: разнос страйков ≤ 12%', o.kc === o.kp ? 'стрэдл' : pct(sp));
+    add(true, 'Проверил IV crush: сдвинь IV на −30…−50 п. и посмотри кривую на дату', 'ползунок', true);
+  }
+  $('#checks').innerHTML = rows.map(x => `<div class="check"><span class="dot ${x.na ? 'na' : (x.ok ? 'ok' : 'bad')}"></span><span>${x.txt}</span><span class="r">${x.r}</span></div>`).join('');
+}
+
+function renderScen() {
+  const { legs, o, be, ext, mult, Trem, r, dv } = cur, pts = new Set([o.S, ...legs.map(l => l.k), ...be]);
+  const ks = legs.map(l => l.k), lo = Math.min(...ks), hi = Math.max(...ks), pad = Math.max((hi - lo) * 0.6, o.S * 0.05);
+  pts.add(Math.max(0, lo - pad)); pts.add(hi + pad);
+  const tb = $('#scen tbody'); tb.innerHTML = '';
+  for (const x of [...pts].sort((a, b) => a - b)) {
+    const y = E.payoffExp(legs, x) * mult, yd = E.valueAt(legs, x, Trem, r, dv) * mult;
+    let what = '';
+    if (Math.abs(x - o.S) < 1e-9) what = 'Текущая цена';
+    else if (be.some(b => Math.abs(b - x) < 1e-6)) what = 'Брейкивен';
+    else { const l = legs.find(l => Math.abs(l.k - x) < 1e-9); what = l ? `${l.q > 0 ? 'Купленный' : 'Проданный'} ${l.type} — страйк` : (x < lo ? 'Ниже всех страйков' : 'Выше всех страйков'); }
+    if (isFinite(ext.maxProfit) && Math.abs(y - ext.maxProfit * mult) < 0.5) what += ' · макс. прибыль';
+    if (Math.abs(y - ext.maxLoss * mult) < 0.5) what += ' · макс. убыток';
+    const tr = document.createElement('tr'); if (Math.abs(x - o.S) < 1e-9) tr.className = 'mark';
+    tr.innerHTML = `<td>$${fmtp(x)}</td><td>${what}</td><td class="num ${y > 0.5 ? 'pos' : y < -0.5 ? 'neg' : ''}">${fmt$(y)}</td><td class="num ${yd > 0.5 ? 'pos' : yd < -0.5 ? 'neg' : ''}">${fmt$(yd)}</td>`;
+    tb.appendChild(tr);
+  }
+}
+
+const cv = $('#chart'), ctx = cv.getContext('2d');
+function niceTicks(a, b, n) { const raw = (b - a) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p, s = f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10, st = s * p, t = []; for (let v = Math.ceil(a / st) * st; v <= b; v += st) t.push(Math.round(v / st) * st); return t; }
+function draw() {
+  const c = cur, W = cv.width, H = cv.height, pad = { l: 72, r: 24, t: 30, b: 46 };
+  const all = c.showDate ? c.ye.concat(c.yd) : c.ye;
+  let ymin = Math.min(0, ...all), ymax = Math.max(0, ...all); const yr = (ymax - ymin) || 1; ymin -= yr * 0.1; ymax += yr * 0.12;
+  const X = x => pad.l + (x - c.xmin) / (c.xmax - c.xmin) * (W - pad.l - pad.r), Y = y => pad.t + (ymax - y) / (ymax - ymin) * (H - pad.t - pad.b);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#E5EAF0'; ctx.lineWidth = 1; ctx.font = '12px IBM Plex Sans, system-ui'; ctx.fillStyle = '#6B7280';
+  for (const t of niceTicks(ymin, ymax, 6)) { ctx.beginPath(); ctx.moveTo(pad.l, Y(t)); ctx.lineTo(W - pad.r, Y(t)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(fmt$(t), pad.l - 8, Y(t) + 4); }
+  for (const t of niceTicks(c.xmin, c.xmax, 8)) { ctx.beginPath(); ctx.moveTo(X(t), pad.t); ctx.lineTo(X(t), H - pad.b); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillText(t.toLocaleString('ru-RU'), X(t), H - pad.b + 18); }
+  const zone = (sgn, col) => { ctx.beginPath(); ctx.moveTo(X(c.xs[0]), Y(0)); c.xs.forEach((x, i) => ctx.lineTo(X(x), Y(sgn > 0 ? Math.max(c.ye[i], 0) : Math.min(c.ye[i], 0)))); ctx.lineTo(X(c.xs[c.xs.length - 1]), Y(0)); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
+  zone(1, 'rgba(16,185,129,.17)'); zone(-1, 'rgba(239,68,68,.17)');
+  ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.moveTo(pad.l, Y(0)); ctx.lineTo(W - pad.r, Y(0)); ctx.stroke();
+  const vl = (x, col, text, dx = -4) => { ctx.strokeStyle = col; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(X(x), pad.t); ctx.lineTo(X(x), H - pad.b); ctx.stroke(); ctx.setLineDash([]); ctx.save(); ctx.translate(X(x) + dx, pad.t + 6); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'right'; ctx.fillStyle = col; ctx.font = '11px IBM Plex Sans, system-ui'; ctx.fillText(text, 0, 0); ctx.restore(); };
+  for (const l of c.legs) vl(l.k, l.q > 0 ? '#059669' : '#B91C1C', `${l.q > 0 ? 'long' : 'short'} ${l.type} ${l.k.toLocaleString('ru-RU')}`);
+  vl(c.o.S, '#1E88E5', `цена ${fmtp(c.o.S)}`, 12);
+  if (c.showDate) { ctx.strokeStyle = '#1E88E5'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.beginPath(); c.xs.forEach((x, i) => i ? ctx.lineTo(X(x), Y(c.yd[i])) : ctx.moveTo(X(x), Y(c.yd[i]))); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.strokeStyle = '#0A2540'; ctx.lineWidth = 2.5; ctx.beginPath(); c.xs.forEach((x, i) => i ? ctx.lineTo(X(x), Y(c.ye[i])) : ctx.moveTo(X(x), Y(c.ye[i]))); ctx.stroke();
+  ctx.fillStyle = '#0A2540'; ctx.font = '600 12px IBM Plex Sans, system-ui'; ctx.textAlign = 'center';
+  for (const b of c.be) { ctx.beginPath(); ctx.arc(X(b), Y(0), 4.5, 0, 7); ctx.fill(); ctx.fillText('BE ' + fmtp(b), X(b), Y(0) - 10); }
+  const sx = ui.scrub, se = E.payoffExp(c.legs, sx) * c.mult, sd = E.valueAt(c.legs, sx, c.Trem, c.r, c.dv) * c.mult;
+  ctx.strokeStyle = '#0A2540'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(sx), pad.t); ctx.lineTo(X(sx), H - pad.b); ctx.stroke(); ctx.setLineDash([]);
+  const dot = (y, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(sx), Y(y), 6, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); };
+  if (c.showDate) dot(sd, '#1E88E5'); dot(se, se >= 0 ? '#10B981' : '#EF4444');
+  $('#scrubval').innerHTML = `$${fmtp(sx)} (${pct((sx - c.o.S) / c.o.S)})<span>экспирация ${fmt$(se)}${c.showDate ? ` · на дату ${fmt$(sd)}` : ''}</span>`;
+  ctx.fillStyle = '#0A2540'; ctx.font = '600 14px IBM Plex Sans, system-ui'; ctx.textAlign = 'left'; ctx.fillText(`LEXX International · ${c.L.name}`, pad.l, 19);
+}
+
+$('#scrub').addEventListener('input', e => { ui.scrub = cur.xmin + (cur.xmax - cur.xmin) * e.target.value / 1000; draw(); });
+cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * cv.width, t = Math.min(1, Math.max(0, (px - 72) / (cv.width - 96))); ui.scrub = cur.xmin + (cur.xmax - cur.xmin) * t; $('#scrub').value = Math.round(t * 1000); draw(); });
+$('#elapsed').addEventListener('input', e => { ui.elapsed = +e.target.value; update(); });
+$('#ivshift').addEventListener('input', e => { ui.ivShift = +e.target.value; update(); });
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', 'false')); b.setAttribute('aria-selected', 'true');
+  tab = b.dataset.tab; ui = { elapsed: 0, ivShift: 0, scrub: null }; $('#ivshift').value = 0; renderForm(); update(); }));
+$('#reset').addEventListener('click', () => { st[tab] = clone(DEF[tab]); ui = { elapsed: 0, ivShift: 0, scrub: null }; $('#ivshift').value = 0; renderForm(); update(); });
+$('#png').addEventListener('click', () => { draw(); const a = document.createElement('a'); a.download = `LEXX_${cur.L.name.replace(/\s+/g, '_')}.png`; a.href = cv.toDataURL('image/png'); a.click(); });
+renderForm(); update();
+})();
+</script>
+</body>
+</html>

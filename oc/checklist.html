@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LEXX International — Чек-лист перед каждой сделкой</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1A4D89;--deep:#123A69;--orange:#E1823B;--soft:#A9C1DE;--ink:#1E2633;--muted:#5B6678;--line:#DCE4EF;--bg:#F4F7FB;--ok:#2E8B57;--bad:#C0392B}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:Manrope,'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55}
+.top{background:var(--deep);color:#fff;padding:12px 20px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase;color:var(--soft)}
+.top h1{margin:0;font-size:18px;font-weight:800;line-height:1.3}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 26px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:0 1px 2px rgba(18,58,105,.05)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--blue);color:#fff}
+.btn:hover{background:var(--deep)}.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.btn.ghost:hover{background:#EEF4FB}
+.btn.or{background:var(--orange)}.btn.or:hover{background:#C96E2B}
+.btn:focus-visible,.opt:focus-visible,.tab:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.muted{color:var(--muted)}
+.bar{height:6px;background:#E3EAF3;border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--orange);width:0;transition:width .25s}
+
+.grp{margin-bottom:14px}.grp h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin:0 0 8px}
+.it{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:6px;cursor:pointer}
+.it input{width:20px;height:20px;margin-top:3px;accent-color:var(--ok);flex:0 0 auto}
+.it.on{background:#EEF8F1;border-color:#BFE3CB}
+.verdict{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 12px}
+.vbox{border-radius:12px;padding:12px 16px;font-weight:800;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.vbox.no{background:#FDEEEE;color:var(--bad);border:1.5px solid #F2C4C4}.vbox.yes{background:#EEF8F1;color:var(--ok);border:1.5px solid #BFE3CB}
+</style></head>
+<body>
+<header class="top"><span class="brand">LEXX International</span><h1>Чек-лист перед каждой сделкой</h1></header>
+<main class="wrap"><p style="margin:0 0 6px">Если хотя бы один пункт без галочки — сделку не открывать.</p>
+<div class="verdict"><div class="vbox no" id="v"><span id="vt"></span><button class="btn ghost" id="reset" style="padding:6px 12px;font-size:14px">Сбросить</button></div>
+<div class="bar" style="margin-top:8px"><i id="bar"></i></div></div><div id="list"></div></main>
+<script>
+const D=[["Тезис", ["Могу сказать прогноз одним предложением: что, куда, к какому сроку.", "Знаю катализатор — событие, которое должно сдвинуть цену.", "Определил тип прогноза (направление / диапазон / движение) и цель сделки (хедж / доход / спекуляция) — Раздел 4.1."]], ["Волатильность", ["Посмотрел IV Rank И IV Percentile (Раздел 3.5).", "Тип конструкции соответствует режиму волатильности (Раздел 4.1).", "Если внутри срока есть отчёт — открыл OptionSlam, знаю implied move и историю Inside/Outside."]], ["Конструкция", ["Страйки выбраны по дельте.", "Экспирация позже катализатора, срок в рабочем диапазоне.", "Прогнал конструкцию в калькуляторе, вижу график P&amp;L.", "Знаю максимальную прибыль, максимальный убыток и брейкивены.", "Для кредитных конструкций знаю вероятность касания короткого страйка."]], ["Исполнение", ["Open Interest на каждой ноге ≥ 500.", "Спред Bid–Ask конструкции ≤ 5–10%.", "Ордер комбинированный, лимитный, по цене около mid, в основную сессию.", "Проверил дивидендные даты по коротким call-ногам."]], ["Риск", ["Максимальный убыток ≤ 1–2% счёта; дневной лимит 3% не исчерпан.", "Суммарный риск портфеля с учётом корреляций ≤ 20–25%.", "Цель по прибыли определена.", "Стоп-лосс определён.", "Знаю дату принудительного выхода: кредитные — за 21 день до экспирации, дебетовые — не позже чем за неделю, событийные — по плану события. План сделки записан в журнал LEXX до входа."]]];const root=document.getElementById('list');let total=0;
+D.forEach(g=>{const s=document.createElement('section');s.className='grp';s.innerHTML='<h2></h2>';s.querySelector('h2').textContent=g[0];
+ g[1].forEach(t=>{total++;const l=document.createElement('label');l.className='it';l.innerHTML='<input type="checkbox"><span></span>';l.querySelector('span').innerHTML=t;
+  l.querySelector('input').onchange=e=>{l.classList.toggle('on',e.target.checked);upd()};s.appendChild(l)});root.appendChild(s)});
+function upd(){const n=document.querySelectorAll('.it input:checked').length;document.getElementById('bar').style.width=(n/total*100)+'%';
+ const v=document.getElementById('v');document.getElementById('vt').textContent=n===total?'Все пункты отмечены — сделку можно открывать':'Отмечено '+n+' из '+total+' — сделку не открывать';v.className='vbox '+(n===total?'yes':'no')}
+document.getElementById('reset').onclick=()=>{document.querySelectorAll('.it input').forEach(i=>{i.checked=false;i.closest('.it').classList.remove('on')});upd()};upd();
+</script>
+</body></html>
