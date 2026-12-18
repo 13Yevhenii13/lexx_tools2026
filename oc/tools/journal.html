@@ -103,7 +103,7 @@
 
 <dialog id="dlg">
   <form method="dialog" id="frm">
-    <div class="dlg-h"><b id="dlgT">Сделка</b><button class="act danger" type="button" id="bDel">Удалить</button><button class="act x" value="cancel" formnovalidate>Закрыть</button><button class="act pri" type="button" id="bSave">Сохранить</button></div>
+    <div class="dlg-h"><b id="dlgT">Сделка</b><button class="act danger" type="button" id="bDel">Удалить</button><button class="act x" type="button" id="bClose">Закрыть</button><button class="act pri" type="button" id="bSave">Сохранить</button></div>
     <div class="msgs" id="msgs"></div>
     <fieldset><legend>До входа</legend><div class="grid" id="gPre"></div></fieldset>
     <fieldset><legend>После выхода</legend><div class="grid" id="gPost"></div></fieldset>
@@ -140,13 +140,13 @@ const Jrnl = (() => {
     { k: 'vix', label: 'VIX', type: 'num', phase: 'pre' },
     { k: 'strikes', label: 'Страйки', type: 'text', phase: 'pre' },
     { k: 'qty', label: 'Контрактов', type: 'int', phase: 'pre' },
-    { k: 'prem', label: 'Дебет(−)/Кредит(+), $ на контракт', type: 'num', phase: 'pre' },
+    { k: 'prem', label: 'Дебет(−)/Кредит(+), $ на акцию', type: 'num', phase: 'pre' },
     { k: 'maxP', label: 'Макс. прибыль, $', type: 'num', phase: 'pre' },
     { k: 'maxL', label: 'Макс. убыток, $', type: 'num', phase: 'pre' },
     { k: 'touch', label: 'Вер. касания короткого страйка, %', type: 'num', phase: 'pre' },
     { k: 'acct', label: 'Размер счёта на входе, $', type: 'num', phase: 'pre' },
     { k: 'risk', label: 'Риск % счёта', type: 'calc' },
-    { k: 'limitOk', label: 'Лимит 2% соблюдён', type: 'calc' },
+    { k: 'limitOk', label: 'Лимит риска соблюдён (2%, событийная 1%)', type: 'calc' },
     { k: 'tgt', label: 'План: цель прибыли, $', type: 'num', phase: 'pre' },
     { k: 'stop', label: 'План: стоп, $', type: 'num', phase: 'pre' },
     { k: 'dOut', label: 'Дата выхода', type: 'date', phase: 'post' },
@@ -158,6 +158,8 @@ const Jrnl = (() => {
     { k: 'lesson', label: 'Что сделал бы иначе', type: 'long', phase: 'post' }
   ];
   const LIMIT = 0.02;
+  const isEvent = row => !!(row.approach && row.approach !== 'Нет события в сроке');   // событийная сделка — половина лимита (Раздел 5.3)
+  const limitFor = row => isEvent(row) ? LIMIT / 2 : LIMIT;
   function num(v) {
     if (v === '' || v === null || v === undefined) return null;
     if (typeof v === 'number') return isFinite(v) ? v : null;
@@ -180,7 +182,7 @@ const Jrnl = (() => {
     return {
       dte: (a !== null && e !== null) ? e - a : null,
       risk,
-      limitOk: risk === null ? '' : (risk <= LIMIT ? 'Да' : 'НЕТ'),
+      limitOk: risk === null ? '' : (risk <= limitFor(row) ? 'Да' : 'НЕТ'),
       days: (a !== null && o !== null) ? o - a : null,
       r: (res !== null && maxL !== null && maxL > 0) ? res / maxL : null
     };
@@ -197,9 +199,9 @@ const Jrnl = (() => {
     if (maxL !== null && maxL <= 0) err.push('Макс. убыток вводится положительным числом.');
     if (row.status === 'Закрыта' && num(row.result) === null) err.push('Сделка закрыта, но не указан результат.');
     if (row.status === 'Закрыта' && !row.dOut) warn.push('Сделка закрыта, но нет даты выхода — «Дней в позиции» не посчитается.');
-    if (d.limitOk === 'НЕТ') warn.push('Риск ' + (d.risk * 100).toFixed(1) + '% счёта — выше лимита курса 2%.');
+    if (d.limitOk === 'НЕТ') warn.push('Риск ' + (d.risk * 100).toFixed(1) + '% счёта — выше лимита курса ' + (isEvent(row) ? '1% для событийной сделки' : '2%') + '.');
     if (num(row.tgt) === null || num(row.stop) === null) warn.push('План не записан: нет цели по прибыли или стопа. Журнал работает, только если план заполнен ДО входа.');
-    if (d.dte !== null && d.dte >= 0 && d.dte < 21) warn.push('DTE на входе ' + d.dte + ' — меньше 21 дня: зона принудительного выхода по правилам курса.');
+    if (d.dte !== null && d.dte >= 0 && d.dte < 21 && !isEvent(row)) warn.push('DTE на входе ' + d.dte + ' — меньше 21 дня: зона принудительного выхода по правилам курса.');
     const credit = /Credit|Condor|Butterfly/.test(row.construct || '');
     if (credit && num(row.touch) === null) warn.push('Для кредитной конструкции укажи вероятность касания короткого страйка (≈ 2 × дельта).');
     if (row.event === 'Да' && (!row.approach || row.approach === 'Нет события в сроке')) warn.push('Событие внутри срока есть — выбери подход к событию.');
@@ -257,8 +259,8 @@ const Jrnl = (() => {
   function toCSV(rows) {
     const head = FIELDS.map(f => csvCell(f.label)).join(';');
     const lines = rows.map(r => { const d = derive(r); return FIELDS.map(f => {
-      if (f.type === 'calc') { const v = d[f.k]; if (v === null || v === '') return ''; return f.k === 'risk' ? (v * 100).toFixed(2) + '%' : f.k === 'r' ? v.toFixed(2) : String(v); }
-      return csvCell(r[f.k]); }).join(';'); });
+      if (f.type === 'calc') { const v = d[f.k]; if (v === null || v === '') return ''; return (f.k === 'risk' ? (v * 100).toFixed(2) + '%' : f.k === 'r' ? v.toFixed(2) : String(v)).replace('.', ','); }
+      const v = r[f.k]; return csvCell(typeof v === 'number' ? String(v).replace('.', ',') : v); }).join(';'); });
     return '﻿' + [head].concat(lines).join('\r\n');
   }
   function parseCSV(text) {
@@ -351,7 +353,7 @@ const Jrnl = (() => {
       ['Средний R-multiple', fmtN(s.avgR, 2), 'Результат в единицах максимального риска'], ['Среднее дней в позиции', fmtN(s.avgDays, 1), '']
     ];
     const D = [
-      ['Сделок с нарушением лимита 2%', s.limitViolations, 'Должно быть 0. Каждая такая строка — нарушение правила курса'],
+      ['Сделок с нарушением лимита риска', s.limitViolations, 'Должно быть 0. Каждая такая строка — нарушение правила курса'],
       ['Сделок с отклонением от плана', s.deviations, ''], ['Доля отклонений от плана', fmtP(s.deviationShare), 'Выше 20% — проблема не в стратегии, а в исполнении'],
       ['Результат сделок ПО плану, $', fmt$(s.sumOnPlan), ''], ['Результат сделок с отклонением, $', fmt$(s.sumDeviated), 'Сравни с предыдущей строкой: обычно отклонения стоят денег']
     ];
@@ -371,7 +373,7 @@ const Jrnl = (() => {
     <li>«Вер. касания короткого страйка» — только для кредитных конструкций: ≈ 2 × дельта короткой ноги (Раздел 3.1). Для дебетовых спредов и стрэдлов — пусто.</li>
     <li>«Отклонение от плана» — «Да», если вышел не по заранее записанной цели или стопу, независимо от результата. Прибыльная сделка с нарушением плана — всё равно нарушение.</li>
     <li>«Что сделал бы иначе» — одно предложение. Это единственная колонка, которую стоит перечитывать раз в месяц.</li></ol>
-    <h3>Формулы</h3><p>DTE на входе = Экспирация − Дата входа. Норма для премиальных конструкций 40–45 (выход за 21 день), для дебетовых спредов 25–45.<br>Риск % счёта = Макс. убыток / Размер счёта. Лимит курса — 2% (Раздел 5.3); при нарушении «Лимит 2% соблюдён» = НЕТ (красным).<br>R-multiple = Результат / Макс. убыток. +0.5R — заработал половину от того, чем рисковал. Средний R по всем сделкам — честнее, чем процент прибыли.</p>
+    <h3>Формулы</h3><p>DTE на входе = Экспирация − Дата входа. Норма для премиальных конструкций 40–45 (выход за 21 день), для дебетовых спредов 25–45.<br>Риск % счёта = Макс. убыток / Размер счёта. Лимит курса — 2%, для событийной сделки (выбран подход к событию) — 1% (Раздел 5.3); при нарушении «Лимит риска соблюдён» = НЕТ (красным).<br>R-multiple = Результат / Макс. убыток. +0.5R — заработал половину от того, чем рисковал. Средний R по всем сделкам — честнее, чем процент прибыли.</p>
     <h3>Статистика</h3><p>Считается автоматически по сделкам со статусом «Закрыта». Три разреза: по конструкциям, по подходу к событию (проверка вывода Раздела 4.4 о стрэдлах) и по IV-режиму на входе (проверка матрицы выбора из Раздела 4.1).</p>
     <p>Планки: win rate 60–65% и profit factor выше 1.3 для премиальных стратегий — уровень практиков. Expectancy отрицательный после 30 сделок — остановиться и разобрать колонку «Что сделал бы иначе».</p>
     <h3>Справочники</h3><p>Значения выпадающих списков. Можно дополнять — списки в форме подтянутся автоматически. Не удалять существующие значения, пока на них ссылаются сделки.</p>
@@ -399,7 +401,7 @@ const Jrnl = (() => {
     ['dte', 'risk', 'limitOk', 'days', 'r'].forEach(k => { let v = d[k]; document.getElementById('F_' + k).textContent = v === null || v === '' ? '—' : k === 'risk' ? fmtP(v) : k === 'r' ? fmtN(v, 2) : v; });
     $('#msgs').innerHTML = c.err.map(m => `<div class="msg err">${esc(m)}</div>`).join('') + c.warn.map(m => `<div class="msg warn">${esc(m)}</div>`).join(''); return c; }
   function openForm(i) {
-    editing = i; const r = i >= 0 ? rows[i] : { n: rows.reduce((m, x) => Math.max(m, Jrnl.num(x.n) || 0), 0) + 1, status: 'Открыта', dIn: new Date().toISOString().slice(0, 10), qty: 1, acct: rows.length ? rows[rows.length - 1].acct : '' };
+    editing = i; const r = i >= 0 ? rows[i] : { n: rows.reduce((m, x) => Math.max(m, Jrnl.num(x.n) || 0), 0) + 1, status: 'Открыта', dIn: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), qty: 1, acct: rows.length ? rows[rows.length - 1].acct : '' };
     const d = Jrnl.derive(r);
     $('#dlgT').textContent = i >= 0 ? 'Сделка №' + (r.n || i + 1) + ' · ' + (r.ticker || '') : 'Новая сделка';
     $('#bDel').style.display = i >= 0 ? '' : 'none';
@@ -410,6 +412,7 @@ const Jrnl = (() => {
   }
   $('#frm').addEventListener('input', refreshForm);
   $('#bSave').onclick = () => { const c = refreshForm(); if (c.err.length) return; const r = readForm(); if (editing >= 0) rows[editing] = r; else rows.push(r); save(); $('#dlg').close(); };
+  $('#bClose').onclick = () => $('#dlg').close();
   $('#bDel').onclick = () => { if (editing < 0) return; if (!confirm('Удалить сделку из журнала?')) return; rows.splice(editing, 1); save(); $('#dlg').close(); };
   $('#bAdd').onclick = () => openForm(-1);
   $('#tbl').addEventListener('click', e => { const tr = e.target.closest('tr.trade'); if (tr) openForm(+tr.dataset.i); });
