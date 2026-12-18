@@ -310,10 +310,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
   <div class="card">
     <span class="kicker">З чого складається комісія · розрахунок на 100 акцій</span>
-    <div class="feebar" aria-label="Брокер 50 центів, ECN 20 центів, SEC 15 центів, FINRA 15 центів"><div class="fb1" style="width:50%">$0.50</div><div class="fb2" style="width:20%">$0.20</div><div class="fb3" style="width:15%">$0.15</div><div class="fb4" style="width:15%">$0.15</div></div>
-    <div class="feelegend"><span><i class="fb1"></i>Брокерська комісія ≈ $0.50</span><span><i class="fb2"></i>ECN routing fee ≈ $0.20</span><span><i class="fb3"></i>SEC fee ≈ $0.15</span><span><i class="fb4"></i>FINRA fee ≈ $0.15</span></div>
-    <div class="result"><div class="res"><small>1 операція (100 акцій)</small><b>≈ $1</b></div><div class="res main"><small>Повний оборот (вхід + вихід)</small><b>≈ $2</b></div></div>
-    <p style="font-size:.88rem;color:var(--muted);margin:0">Ставки SEC і FINRA змінюються кілька разів на рік, тому точну суму завжди видно у звіті брокера.</p>
+    <div class="feebar" aria-label="Брокер 50 центів, ECN 20 центів, SEC близько 10 центів і FINRA близько 2 центів лише при продажі"><div class="fb1" style="width:60%">$0.50</div><div class="fb2" style="width:24%">$0.20</div><div class="fb3" style="width:12%">$0.10</div><div class="fb4" style="width:4%"></div></div>
+    <div class="feelegend"><span><i class="fb1"></i>Брокерська комісія ≈ $0.50</span><span><i class="fb2"></i>ECN routing fee ≈ $0.20</span><span><i class="fb3"></i>SEC fee ≈ $0.10 — лише при продажі ($20.60 за $1 млн суми; 100 акцій по $50)</span><span><i class="fb4"></i>FINRA fee (TAF) ≈ $0.02 — лише при продажі ($0.000166 за акцію)</span></div>
+    <div class="result"><div class="res"><small>1 операція (100 акцій)</small><b>≈ $0.70–0.85</b></div><div class="res main"><small>Повний оборот (вхід + вихід)</small><b>≈ $1.5–2</b></div></div>
+    <p style="font-size:.88rem;color:var(--muted);margin:0">Ставки SEC і FINRA періодично змінюються, а брокер може додавати свої збори, тому точну суму завжди видно у звіті брокера.</p>
     <div class="tip"><b>Rebate.</b> Хто виставляє лімітні ордери і додає ліквідність, отримує невелику винагороду. Тому в «неагресивних» трейдерів net ближчий до gross.</div>
   </div>
   <div class="card">
@@ -611,7 +611,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   const F = [
     ['Gross — це…',['Прибуток після комісій','Прибуток без урахування комісій','Комісія брокера'],1,'Gross — без комісій, net — після.'],
     ['Трейдер купив і продав 1 лот, $1 за операцію. Скільки комісії?',['$1','$2','$100'],1,'Купівля + продаж = 2 операції = $2.'],
-    ['Скільки орієнтовно коштує повний оборот (вхід + вихід) 100 акцій?',['≈ $0.50','≈ $2','≈ $10'],1,'≈ $1 за кожну операцію: брокер $0.50 + ECN $0.20 + SEC $0.15 + FINRA $0.15. Вхід і вихід — дві операції.'],
+    ['Скільки орієнтовно коштує повний оборот (вхід + вихід) 100 акцій?',['≈ $0.50','≈ $2','≈ $10'],1,'Брокер $0.50 + ECN $0.20 на кожну операцію, а при продажі ще SEC ≈ $0.10 і FINRA ≈ $0.02. Вхід і вихід — дві операції, разом орієнтовно $1.5–2.'],
     ['«Я у flat» найчастіше означає…',['Немає відкритих позицій','Великий прибуток','Ринок падає'],0,'Усі позиції закриті.'],
     ['Акція впала на 3 пойнти з $40.10. Скільки вона коштує?',['$37.10','$39.80','$40.07'],0,'1 point = $1.'],
     ['Яке з чисел — фігура?',['$25.37','$25.50','$25.13'],1,'Фігури — круглі рівні .00 і .50.'],
