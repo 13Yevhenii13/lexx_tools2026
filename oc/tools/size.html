@@ -228,7 +228,7 @@ function update() {
     if (z.errors.length) { $('#errbox').innerHTML = `<div class="err">${z.errors.join(' ')}</div>`; $('#hero').innerHTML = ''; $('#readout').innerHTML = ''; $('#barwrap').innerHTML = ''; $('#checks').innerHTML = ''; $('#tbl thead').innerHTML = ''; $('#tbl tbody').innerHTML = ''; last = null; return; }
     const q = S.rr(o); last = `${z.shares}`;
     $('#rtitle').textContent = `${o.side === 'long' ? 'Лонг' : 'Шорт'} · риск ${pct(o.riskPct / 100)} счёта`;
-    $('#hero').innerHTML = `<span class="big">${int(z.shares)}</span><span class="unit">акций</span><span class="sub">${z.shares === 0 ? 'Стоп слишком далеко для заданного риска — сузь стоп или уменьши размер ожиданий.' : `Ограничено ${z.limitedBy === 'cap' ? 'лимитом размера позиции — риск меньше заданного' : 'риском на сделку'}. Позиция ${usd(z.posValue)}.`}</span>`;
+    $('#hero').innerHTML = `<span class="big">${int(z.shares)}</span><span class="unit">акций</span><span class="sub">${z.shares === 0 ? 'Стоп слишком далеко для заданного риска — сузь стоп или пропусти сделку.' : `Ограничено ${z.limitedBy === 'cap' ? 'лимитом размера позиции — риск меньше заданного' : 'риском на сделку'}. Позиция ${usd(z.posValue)}.`}</span>`;
     $('#readout').innerHTML = [
       cell('Риск по плану', usd(z.riskUSD), `${pct(o.riskPct / 100)} от ${usd(o.acct)}`),
       cell('Фактический риск', usd(z.actualRisk), `${pct(z.actualRiskPct)} счёта, с издержками`, 'loss'),
