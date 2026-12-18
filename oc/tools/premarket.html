@@ -189,7 +189,7 @@ const Pre = (() => {
     }
     if (cfg.maxTrades > 0 && traded.length > cfg.maxTrades) missing.push(`торгуемых кандидатов ${traded.length}, лимит сделок на день ${cfg.maxTrades} — сократи список`);
     const plannedRisk = traded.reduce((a, c) => { const e = evalCandidate(c, cfg); return a + (e.ready ? e.shares * (e.dist + Math.max(0, cfg.slip || 0)) : 0); }, 0);
-    const dailyLimit = cfg.acct * cfg.dailyLimitPct / 100;
+    const dailyLimit = cfg.acct * cfg.dailyLimitPct / 100; if (plannedRisk > dailyLimit + 1e-9) missing.push('запланированный риск кандидатов больше дневного лимита — сократи список или размер');
     return { ready: missing.length === 0, missing, progress: total ? done / total : 0, plannedRisk, dailyLimit };
   }
   const CAT_RU = { earn: 'отчёт', news: 'новость', rating: 'рейтинг аналитика', sector: 'движение сектора', none: 'нет катализатора' };
@@ -200,7 +200,7 @@ const Pre = (() => {
     L.push(`LEXX International · План премаркета · ${dateET}`);
     L.push(`Счёт $${cfg.acct} · риск на сделку ${cfg.riskPct}% ($${(cfg.acct * cfg.riskPct / 100).toFixed(0)}) · дневной лимит ${cfg.dailyLimitPct}% ($${(cfg.acct * cfg.dailyLimitPct / 100).toFixed(0)}) · макс. сделок ${cfg.maxTrades}`);
     const v = st.values;
-    L.push(`Рынок: ES ${v.es ?? '—'}% · NQ ${v.nq ?? '—'}% · VIX ${v.vix ?? '—'} · макро: ${v.macro || '—'}`);
+    const nv = x => (x === '' || x == null) ? '—' : x; L.push(`Рынок: ES ${nv(v.es)}% · NQ ${nv(v.nq)}% · VIX ${nv(v.vix)} · макро: ${v.macro || '—'}`);
     if (st.noTrade && st.cands.length === 0) L.push('Кандидаты: сегодня не торгую.');
     for (const c of st.cands) {
       const e = evalCandidate(c, cfg);

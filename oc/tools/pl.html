@@ -36,8 +36,8 @@
   .right{display:flex;flex-direction:column;gap:20px;min-width:0}
   .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--line)}
   .readout+.readout{border-top:1px solid var(--line)}
-  .readout div{padding:12px 16px;border-right:1px solid var(--line)}
-  .readout div:last-child{border-right:0}
+  .readout>div{padding:12px 16px;border-right:1px solid var(--line)}
+  .readout>div:last-child{border-right:0}
   .readout .k{font-size:12.5px;color:var(--muted)}
   .readout .v{font-size:21px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
   .readout.small .v{font-size:17px}
@@ -124,7 +124,7 @@
 
 <footer>
   Модель: Блэк-Шоулз, IV каждой ноги рассчитывается из введённой премии и держится постоянной по страйку при движении цены. Кривая «на дату» и вероятности — оценка, а не прогноз; на событиях IV меняется скачком — для этого есть ползунок сдвига IV.
-  Ставку вводи текущую; для сроков до 60 дней её влияние минимально (Раздел 3.6). Данные не покидают браузер.
+  Ставку вводи текущую; для сроков до 60 дней её влияние минимально (Раздел 3.6). Дивиденды и плату за заём вводи как доходность в % годовых: они опускают форвардную цену (Раздел 3.7). Данные не покидают браузер.
 </footer>
 
 <script>
@@ -143,27 +143,34 @@ const Engine = (() => {
     const d1 = (Math.log(S / K) + (r + 0.5 * v * v) * T) / sq;
     return [d1, d1 - sq];
   }
-  function bs(type, S, K, T, r, v) {
+  // q — непрерывная доходность (дивиденды + плата за заём), доля годовых. Модель Мертона: цена = Блэк-Шоулз от S·e^(−qT).
+  const adjS = (S, T, q) => (q && T > 0) ? S * Math.exp(-q * T) : S;
+  const forward = (S, T, r, q = 0) => S * Math.exp((r - q) * Math.max(T, 0));
+  function bs(type, S, K, T, r, v, q = 0) {
     if (!(T > 0) || !(v > 0) || !(S > 0)) return intrinsic(type, S, K);
+    S = adjS(S, T, q);
     const [d1, d2] = d1d2(S, K, T, r, v), df = Math.exp(-r * T);
     return type === 'call' ? S * normCdf(d1) - K * df * normCdf(d2) : K * df * normCdf(-d2) - S * normCdf(-d1);
   }
-  function greeks(type, S, K, T, r, v) {
+  function greeks(type, S, K, T, r, v, q = 0) {
     if (!(T > 0) || !(v > 0)) {
       const itm = type === 'call' ? S > K : S < K;
       return { delta: itm ? (type === 'call' ? 1 : -1) : 0, gamma: 0, theta: 0, vega: 0 };
     }
-    const [d1, d2] = d1d2(S, K, T, r, v), sq = Math.sqrt(T), pdf = normPdf(d1), df = Math.exp(-r * T);
-    const delta = type === 'call' ? normCdf(d1) : normCdf(d1) - 1;
-    const gamma = pdf / (S * v * sq);
-    const vega = S * pdf * sq / 100;                    // $ на 1 пункт IV, на акцию
-    const thetaYr = type === 'call'
-      ? -S * pdf * v / (2 * sq) - r * K * df * normCdf(d2)
-      : -S * pdf * v / (2 * sq) + r * K * df * normCdf(-d2);
+    const eq = q ? Math.exp(-q * T) : 1, Se = S * eq;
+    const [d1, d2] = d1d2(Se, K, T, r, v), sq = Math.sqrt(T), pdf = normPdf(d1), df = Math.exp(-r * T);
+    const dRaw = type === 'call' ? normCdf(d1) : normCdf(d1) - 1;   // дельта по эффективной цене
+    const delta = dRaw * eq;
+    const gamma = pdf / (Se * v * sq) * eq * eq;
+    const vega = Se * pdf * sq / 100;                   // $ на 1 пункт IV, на акцию
+    const thetaYr = (type === 'call'
+      ? -Se * pdf * v / (2 * sq) - r * K * df * normCdf(d2)
+      : -Se * pdf * v / (2 * sq) + r * K * df * normCdf(-d2)) + q * Se * dRaw;
     return { delta, gamma, theta: thetaYr / 365, vega }; // тета — $ в календарный день, на акцию
   }
-  function impliedVol(type, price, S, K, T, r) {
+  function impliedVol(type, price, S, K, T, r, q = 0) {
     if (!(T > 0) || !(price > 0)) return null;
+    S = adjS(S, T, q);
     const lower = type === 'call' ? Math.max(S - K * Math.exp(-r * T), 0) : Math.max(K * Math.exp(-r * T) - S, 0);
     if (price <= lower + 1e-9) return null;
     let lo = 1e-4, hi = 8;
@@ -194,40 +201,40 @@ const Engine = (() => {
       maxLoss: slopeUp < -1e-9 ? -Infinity : Math.min(...vals)
     };
   }
-  const calibrate = (legs, S, T, r) => legs.map(l => ({ ...l, iv: impliedVol(l.type, l.prem, S, l.k, T, r) }));
-  function valueAt(legs, S, T, r, ivShift = 0) {            // P/L на акцию при остатке срока T
+  const calibrate = (legs, S, T, r, q = 0) => legs.map(l => ({ ...l, iv: impliedVol(l.type, l.prem, S, l.k, T, r, q) }));
+  function valueAt(legs, S, T, r, ivShift = 0, q = 0) {     // P/L на акцию при остатке срока T
     return legs.reduce((a, l) => {
       const v = l.iv == null ? null : Math.max(0.005, l.iv + ivShift);
-      return a + l.q * (v == null ? intrinsic(l.type, S, l.k) : bs(l.type, S, l.k, T, r, v));
+      return a + l.q * (v == null ? intrinsic(l.type, S, l.k) : bs(l.type, S, l.k, T, r, v, q));
     }, netPrem(legs));
   }
-  function positionGreeks(legs, S, T, r, mult) {
+  function positionGreeks(legs, S, T, r, mult, q = 0) {
     const g = { delta: 0, gamma: 0, theta: 0, vega: 0 };
     for (const l of legs) {
-      const x = greeks(l.type, S, l.k, T, r, l.iv == null ? 0 : l.iv);
+      const x = greeks(l.type, S, l.k, T, r, l.iv == null ? 0 : l.iv, q);
       for (const k in g) g[k] += l.q * x[k] * mult;
     }
     return g;
   }
-  function probAbove(S, x, T, r, v) {                        // риск-нейтральная P(S_T > x)
+  function probAbove(S, x, T, r, v, q = 0) {                 // риск-нейтральная P(S_T > x)
     if (x <= 0) return 1;
     if (!(T > 0) || !(v > 0)) return S > x ? 1 : 0;
-    return normCdf(d1d2(S, x, T, r, v)[1]);
+    return normCdf(d1d2(adjS(S, T, q), x, T, r, v)[1]);
   }
-  function pop(legs, S, T, r, v) {                           // вероятность прибыли на экспирации
+  function pop(legs, S, T, r, v, q = 0) {                           // вероятность прибыли на экспирации
     if (!(T > 0) || !(v > 0)) return null;
     const edges = [0, ...breakevens(legs), Infinity];
     let p = 0;
     for (let i = 1; i < edges.length; i++) {
       const a = edges[i - 1], b = edges[i];
       const t = !isFinite(b) ? a * 1.5 + 1 : (a === 0 ? b / 2 : (a + b) / 2);
-      if (payoffExp(legs, t) > 0) p += probAbove(S, a, T, r, v) - (isFinite(b) ? probAbove(S, b, T, r, v) : 0);
+      if (payoffExp(legs, t) > 0) p += probAbove(S, a, T, r, v, q) - (isFinite(b) ? probAbove(S, b, T, r, v, q) : 0);
     }
     return Math.min(1, Math.max(0, p));
   }
-  function touch(legs, S, T, r) {                            // для проданных ног: P(закончить за страйком) и ≈ P(касания)
+  function touch(legs, S, T, r, q = 0) {                            // для проданных ног: P(закончить за страйком) и ≈ P(касания)
     return legs.filter(l => l.q < 0 && l.iv != null).map(l => {
-      const up = probAbove(S, l.k, T, r, l.iv);
+      const up = probAbove(S, l.k, T, r, l.iv, q);
       const beyond = l.type === 'call' ? up : 1 - up;
       return { leg: l, beyond, touch: Math.min(1, 2 * beyond) };
     });
@@ -235,7 +242,7 @@ const Engine = (() => {
   // P(касания хотя бы одной короткой ноги). Короткие ноги кондора стоят по разные стороны цены: за срок цена почти никогда
   // не успевает дойти до обеих, события почти несовместны → вероятность ≈ сумме (Монте-Карло: «обе» < 3%). Не произведение.
   const touchAny = t => Math.min(1, t.reduce((a, x) => a + x.touch, 0));
-  return { normCdf, normPdf, bs, greeks, impliedVol, netPrem, payoffExp, breakevens, extremes,
+  return { normCdf, normPdf, forward, bs, greeks, impliedVol, netPrem, payoffExp, breakevens, extremes,
            calibrate, valueAt, positionGreeks, probAbove, pop, touch, touchAny, intrinsic };
 })();
 /*ENGINE-END*/
@@ -249,9 +256,9 @@ const pct = v => ((Math.abs(v) < 0.0005 ? 0 : v) * 100).toLocaleString('ru-RU', 
 const clone = o => JSON.parse(JSON.stringify(o));
 
 const DEF = {
-  vertical: { kind: 'bullcall', S: 230.40, n: 1, dte: 30, rate: 4.0, acct: 25000, k1: 230, p1: 9.80, k2: 240, p2: 5.20 },
-  condor:   { S: 7718.60, n: 1, dte: 45, rate: 4.0, acct: 25000, sp: 7275, psp: 45.35, lp: 7250, plp: 42.72, sc: 8100, psc: 26.45, lc: 8125, plc: 22.01 },
-  straddle: { S: 201.26, n: 1, dte: 3, rate: 4.0, acct: 25000, kc: 202.5, pc: 12.80, kp: 202.5, pp: 12.77 }
+  vertical: { kind: 'bullcall', S: 230.40, n: 1, dte: 30, rate: 4.0, div: 0, borrow: 0, acct: 25000, k1: 230, p1: 9.80, k2: 240, p2: 5.20 },
+  condor:   { S: 7718.60, n: 1, dte: 45, rate: 4.0, div: 0, borrow: 0, acct: 25000, sp: 7275, psp: 45.35, lp: 7250, plp: 42.72, sc: 8100, psc: 26.45, lc: 8125, plc: 22.01 },
+  straddle: { S: 201.26, n: 1, dte: 2, rate: 4.0, div: 0, borrow: 0, acct: 25000, kc: 202.5, pc: 12.20, kp: 202.5, pp: 13.37 }
 };
 const VK = {
   bullcall: { name: 'Bull Call Debit Spread', legs: [['Купить Call', 'call', 1], ['Продать Call', 'call', -1]], ok: (a, b) => a < b, hint: 'Нижний страйк покупаешь, верхний продаёшь. Дебет.' },
@@ -274,7 +281,8 @@ function renderForm() {
     h += `<div class="row one"><div><label for="kind">Тип спреда</label><select id="kind">${Object.entries(VK).map(([id, x]) => `<option value="${id}" ${id === o.kind ? 'selected' : ''}>${x.name}</option>`).join('')}</select></div></div>`;
   }
   h += `<div class="row">${num('S', 'Цена актива, $', o.S)}${num('n', 'Контрактов', o.n, 1)}</div>
-        <div class="row">${num('dte', 'Дней до экспирации', o.dte, 1)}${num('rate', 'Ставка, % годовых', o.rate, 0.1)}</div>`;
+        <div class="row">${num('dte', 'Дней до экспирации', o.dte, 1)}${num('rate', 'Ставка, % годовых', o.rate, 0.1)}</div>
+        <div class="row">${num('div', 'Дивиденды, % годовых', o.div, 0.1)}${num('borrow', 'Стоимость займа, % годовых', o.borrow, 0.5)}</div>`;
   if (tab === 'vertical') {
     const k = VK[o.kind];
     h += legBlock(0, 'Нога 1', k.legs[0][0], k.legs[0][2] > 0, 'k1', o.k1, 'p1', o.p1);
@@ -291,7 +299,7 @@ function renderForm() {
   if (tab === 'straddle') {
     h += legBlock(0, 'Call', 'купить', true, 'kc', o.kc, 'pc', o.pc);
     h += legBlock(1, 'Put', 'купить', true, 'kp', o.kp, 'pp', o.pp);
-    h += `<div class="hint">Одинаковые страйки — стрэдл, разные — стрэнгл. По умолчанию — закрытый кейс ORCL перед отчётом 10.06.2026 (недельная серия, 3 дня до экспирации).</div>`;
+    h += `<div class="hint">Одинаковые страйки — стрэдл, разные — стрэнгл. По умолчанию — закрытый кейс ORCL перед отчётом 10.06.2026 (недельная серия, 2 дня до экспирации).</div>`;
   }
   h += `<div class="leg"><div class="row one">${num('acct', 'Размер счёта, $ — для проверки риска', o.acct, 100)}</div></div>`;
   $('#form').innerHTML = h;
@@ -300,7 +308,7 @@ function renderForm() {
 function onInput(e) {
   const o = st[tab], id = e.target.id;
   if (id === 'kind') { o.kind = e.target.value; renderForm(); update(); return; }
-  const v = parseFloat(e.target.value); if (!isFinite(v)) return;
+  const v = parseFloat(e.target.value); const bad = !isFinite(v) || (id === 'n' && !(v >= 1 && Number.isInteger(v))) || ((id === 'S' || id === 'acct') && !(v > 0)) || (id === 'dte' && v < 0); e.target.style.borderColor = bad ? '#EF4444' : ''; if (bad) return;
   o[id] = v; update();
 }
 function legsOf() {
@@ -316,25 +324,26 @@ function legsOf() {
 
 function update() {
   const o = st[tab], T = Math.max(o.dte, 0) / 365, r = (o.rate || 0) / 100, mult = 100 * (o.n || 1);
-  const L = legsOf(), legs = E.calibrate(L.legs, o.S, T, r);
+  const qy = ((o.div || 0) + (o.borrow || 0)) / 100;       // дивиденды + заём: опускают форвард (Раздел 3.7)
+  const L = legsOf(), legs = E.calibrate(L.legs, o.S, T, r, qy);
   legs.forEach((l, i) => {
     const el = $('#iv' + i); if (!el) return;
     if (l.iv == null) { el.textContent = 'IV не считается: премия не выше внутренней стоимости или срок 0 — проверь ввод'; el.className = 'legiv bad'; }
-    else { const g = E.greeks(l.type, o.S, l.k, T, r, l.iv); el.textContent = `IV ноги ${pct(l.iv)} · дельта ${g.delta.toFixed(2)}`; el.className = 'legiv'; }
+    else { const g = E.greeks(l.type, o.S, l.k, T, r, l.iv, qy); el.textContent = `IV ноги ${pct(l.iv)} · дельта ${g.delta.toFixed(2)}`; el.className = 'legiv'; }
   });
   const dmax = Math.max(0, Math.round(o.dte)); $('#elapsed').max = dmax; if (ui.elapsed > dmax) ui.elapsed = dmax; $('#elapsed').value = ui.elapsed;
   const Trem = Math.max(0, o.dte - ui.elapsed) / 365, dv = ui.ivShift / 100;
   const be = E.breakevens(legs), ext = E.extremes(legs), npS = E.netPrem(legs);
   const ivs = legs.filter(l => l.iv != null), shortIvs = ivs.filter(l => l.q < 0);
   const sigPop = (shortIvs.length ? shortIvs : ivs).reduce((a, l) => a + l.iv, 0) / Math.max(1, (shortIvs.length ? shortIvs : ivs).length) || null;
-  const popv = sigPop ? E.pop(legs, o.S, T, r, sigPop) : null;
-  const G = E.positionGreeks(legs, o.S, T, r, mult), tch = E.touch(legs, o.S, T, r);
+  const popv = sigPop ? E.pop(legs, o.S, T, r, sigPop, qy) : null;
+  const G = E.positionGreeks(legs, o.S, T, r, mult, qy), tch = E.touch(legs, o.S, T, r, qy);
   const ks = legs.map(l => l.k), lo = Math.min(...ks, ...be), hi = Math.max(...ks, ...be);
   const span = Math.max(hi - lo, o.S * 0.08) + 1.5 * Math.abs(npS);
   const xmin = Math.max(0, Math.min(lo, o.S) - span * 0.6), xmax = Math.max(hi, o.S) + span * 0.6;
   const N = 600, xs = [], ye = [], yd = [];
-  for (let i = 0; i <= N; i++) { const x = xmin + (xmax - xmin) * i / N; xs.push(x); ye.push(E.payoffExp(legs, x) * mult); yd.push(E.valueAt(legs, x, Trem, r, dv) * mult); }
-  cur = { L, legs, o, T, Trem, r, dv, mult, be, ext, np: npS * mult, popv, G, tch, xmin, xmax, xs, ye, yd, showDate: Trem > 0 || dv !== 0 };
+  for (let i = 0; i <= N; i++) { const x = xmin + (xmax - xmin) * i / N; xs.push(x); ye.push(E.payoffExp(legs, x) * mult); yd.push(E.valueAt(legs, x, Trem, r, dv, qy) * mult); }
+  cur = { L, legs, o, T, Trem, r, qy, dv, mult, be, ext, np: npS * mult, popv, G, tch, xmin, xmax, xs, ye, yd, showDate: Trem > 0 || dv !== 0 };
   if (ui.scrub == null || ui.scrub < xmin || ui.scrub > xmax) ui.scrub = o.S;
   $('#scrub').value = Math.round((ui.scrub - xmin) / (xmax - xmin) * 1000);
   $('#elapsedval').innerHTML = `${ui.elapsed} дн.<span>до экспирации: ${Math.max(0, Math.round(o.dte - ui.elapsed))} дн.</span>`;
@@ -346,11 +355,12 @@ function update() {
 function renderReadout() {
   const { L, legs, o, be, ext, np, popv, G, mult } = cur, isCredit = np > 0, capital = Math.abs(ext.maxLoss), n = o.n || 1;
   const cells = [
-    { k: isCredit ? 'Получено (кредит)' : 'Уплачено (дебет)', v: fmt$(Math.abs(np)), s: `${fmtp(Math.abs(np) / 100 / n)} на контракт` },
+    { k: isCredit ? 'Получено (кредит)' : 'Уплачено (дебет)', v: fmt$(Math.abs(np)), s: `${fmtp(Math.abs(np) / 100 / n)} на акцию` },
     { k: 'Макс. прибыль', v: fmt$(ext.maxProfit * mult), s: isFinite(ext.maxProfit) ? `ROI ${pct(ext.maxProfit * mult / Math.max(capital * mult, 1))}` : 'вверх без потолка', cls: 'profit' },
     { k: 'Макс. убыток', v: fmt$(ext.maxLoss * mult), s: `капитал в риске ${fmt$(capital * mult)}`, cls: 'loss' },
     { k: be.length > 1 ? 'Брейкивены' : 'Брейкивен', cls: be.length > 1 ? 'sm' : '', v: be.length ? be.map(b => '$' + fmtp(b)).join(' / ') : '—', s: be.length ? 'от цены: ' + be.map(b => pct((b - o.S) / o.S)).join(' / ') : 'позиция не пересекает ноль' },
-    { k: 'Вероятность прибыли', v: popv == null ? '—' : pct(popv), s: 'на экспирации, по IV ног' }
+    { k: 'Вероятность прибыли', v: popv == null ? '—' : pct(popv), s: 'на экспирации, по IV ног' },
+    { k: 'Форвард на экспирацию', v: '$' + fmtp(E.forward(o.S, cur.T, cur.r, cur.qy)), s: 'от него считаются опционы (3.7)' }
   ];
   if (tab === 'condor') { const w = Math.max(o.sp - o.lp, o.lc - o.sc), cr = np / 100 / n; cells.push({ k: 'Кредит к крылу', v: pct(cr / w), s: `крыло ${fmtp(w)} · норма ≥ 20–25%` }); }
   if (tab === 'straddle') { const prem = Math.abs(np) / 100 / n; cells.push({ k: 'Implied move', v: pct(prem / o.S), s: `±${fmtp(prem)} к моменту выхода` }); }
@@ -370,24 +380,28 @@ function renderChecks() {
   const { legs, o, ext, np, tch, mult } = cur, risk = Math.abs(ext.maxLoss) * mult, rr = o.acct > 0 ? risk / o.acct : NaN, rows = [];
   const add = (ok, txt, r, na) => rows.push({ ok, txt, r, na });
   const lim = tab === 'straddle' ? 0.01 : 0.02;
+  if ((o.div || 0) > 0 && legs.some(l => l.q < 0 && l.type === 'call'))
+    add(true, 'Есть дивиденды и проданный колл: проверь дату отсечки — колл в деньгах накануне отсечки закрыть или переставить (Раздел 3.7)', 'дата?', true);
+  if ((o.borrow || 0) > 0) add(true, 'Учтена плата за заём: путы дороже, коллы дешевле — это не ошибка рынка (Раздел 3.7)', (o.borrow || 0) + '%', true);
   add(isFinite(rr) && rr <= lim, tab === 'straddle' ? 'Риск событийной сделки ≤ 1% счёта (половина обычного, Раздел 5.3)' : 'Риск на сделку ≤ 2% счёта (Раздел 5.3: 1–2%)', isFinite(rr) ? pct(rr) : 'укажи счёт');
   add(legs.every(l => l.iv != null), 'Премии согласованы с ценой и сроком (IV каждой ноги рассчитывается)', legs.every(l => l.iv != null) ? 'да' : 'проверь премии');
   if (tab === 'vertical') {
     const k = VK[o.kind], credit = o.kind === 'bullput' || o.kind === 'bearcall';
     add(k.ok(o.k1, o.k2), 'Страйки в правильном порядке для выбранного типа', k.ok(o.k1, o.k2) ? 'да' : 'нарушен');
     add((np > 0) === credit, credit ? 'Конструкция кредитная — получен кредит' : 'Конструкция дебетовая — уплачен дебет', np > 0 ? 'кредит' : 'дебет');
-    if (credit && tch[0]) { const d = Math.abs(E.greeks(tch[0].leg.type, o.S, tch[0].leg.k, cur.T, cur.r, tch[0].leg.iv).delta);
-      add(d >= 0.10 && d <= 0.30, `Короткая нога на дельте 0.10–0.30; вероятность касания ≈ ${pct(tch[0].touch)}`, d.toFixed(2)); }
-    if (!credit) { const lg = legs.find(l => l.q > 0); if (lg && lg.iv != null) { const d = Math.abs(E.greeks(lg.type, o.S, lg.k, cur.T, cur.r, lg.iv).delta);
+    if (credit && tch[0]) { const d = Math.abs(E.greeks(tch[0].leg.type, o.S, tch[0].leg.k, cur.T, cur.r, tch[0].leg.iv, cur.qy).delta);
+      add(d >= 0.10 && d <= 0.30, `Короткая нога на дельте 0.10–0.30; закончить за страйком ≈ ${pct(tch[0].beyond)}, касание ≈ ${pct(tch[0].touch)}`, d.toFixed(2)); }
+    if (!credit) { const lg = legs.find(l => l.q > 0); if (lg && lg.iv != null) { const d = Math.abs(E.greeks(lg.type, o.S, lg.k, cur.T, cur.r, lg.iv, cur.qy).delta);
       add(d >= 0.45, 'Длинная нога ATM или ITM (дельта ≥ 0.45) — не лотерея', d.toFixed(2)); } }
-    add(o.dte >= 25 && o.dte <= 45, 'Срок 25–45 дней (Раздел 4.2)', Math.round(o.dte) + ' дн.');
+    if (credit) add(o.dte >= 40 && o.dte <= 45, 'Срок 40–45 дней: кредитный спред закрывают за 21 день (Разделы 4.2, 5.2)', Math.round(o.dte) + ' дн.'); else add(o.dte >= 25 && o.dte <= 45, 'Срок 25–45 дней (Раздел 4.2)', Math.round(o.dte) + ' дн.');
   }
   if (tab === 'condor') {
     const ord = o.lp < o.sp && o.sp < o.S && o.S < o.sc && o.sc < o.lc, w = Math.max(o.sp - o.lp, o.lc - o.sc), cr = np / mult;
     add(ord, 'Порядок: long put < short put < цена < short call < long call', ord ? 'да' : 'нарушен');
     add(cr / w >= 0.20, 'Кредит ≥ 20% ширины крыла', pct(cr / w));
-    const ds = tch.map(t => Math.abs(E.greeks(t.leg.type, o.S, t.leg.k, cur.T, cur.r, t.leg.iv).delta));
-    add(ds.length === 2 && ds.every(d => d <= 0.25), 'Короткие ноги на дельте ≤ 0.20–0.25', ds.map(d => d.toFixed(2)).join(' / ') || '—');
+    const ds = tch.map(t => Math.abs(E.greeks(t.leg.type, o.S, t.leg.k, cur.T, cur.r, t.leg.iv, cur.qy).delta));
+    add(ds.length === 2 && ds.every(d => d >= 0.10 && d <= 0.205), 'Короткие ноги на дельте 0.10–0.20 (стандарт 0.16–0.20, Раздел 4.3)', ds.map(d => d.toFixed(2)).join(' / ') || '—');
+    add(true, 'Вероятность закончить за коротким страйком (put / call)', tch.map(t => pct(t.beyond)).join(' / ') || '—', true);
     add(tch.length === 2 && tch.every(t => t.touch <= 0.40), 'Касание каждой стороны ≤ 40% (≈ дельта ≤ 0.20)', tch.map(t => pct(t.touch)).join(' / ') || '—');
     add(true, 'Хотя бы одна сторона будет протестирована — столько сделок потребуют решения по дороге (Раздел 3.1)', pct(E.touchAny(tch)), true);
     add(o.dte >= 40 && o.dte <= 45, 'Срок 40–45 дней: выход за 21 день (Раздел 4.3)', Math.round(o.dte) + ' дн.');
@@ -408,7 +422,7 @@ function renderScen() {
   pts.add(Math.max(0, lo - pad)); pts.add(hi + pad);
   const tb = $('#scen tbody'); tb.innerHTML = '';
   for (const x of [...pts].sort((a, b) => a - b)) {
-    const y = E.payoffExp(legs, x) * mult, yd = E.valueAt(legs, x, Trem, r, dv) * mult;
+    const y = E.payoffExp(legs, x) * mult, yd = E.valueAt(legs, x, Trem, r, dv, cur.qy) * mult;
     let what = '';
     if (Math.abs(x - o.S) < 1e-9) what = 'Текущая цена';
     else if (be.some(b => Math.abs(b - x) < 1e-6)) what = 'Брейкивен';
@@ -442,7 +456,7 @@ function draw() {
   ctx.strokeStyle = '#0A2540'; ctx.lineWidth = 2.5; ctx.beginPath(); c.xs.forEach((x, i) => i ? ctx.lineTo(X(x), Y(c.ye[i])) : ctx.moveTo(X(x), Y(c.ye[i]))); ctx.stroke();
   ctx.fillStyle = '#0A2540'; ctx.font = '600 12px IBM Plex Sans, system-ui'; ctx.textAlign = 'center';
   for (const b of c.be) { ctx.beginPath(); ctx.arc(X(b), Y(0), 4.5, 0, 7); ctx.fill(); ctx.fillText('BE ' + fmtp(b), X(b), Y(0) - 10); }
-  const sx = ui.scrub, se = E.payoffExp(c.legs, sx) * c.mult, sd = E.valueAt(c.legs, sx, c.Trem, c.r, c.dv) * c.mult;
+  const sx = ui.scrub, se = E.payoffExp(c.legs, sx) * c.mult, sd = E.valueAt(c.legs, sx, c.Trem, c.r, c.dv, c.qy) * c.mult;
   ctx.strokeStyle = '#0A2540'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(X(sx), pad.t); ctx.lineTo(X(sx), H - pad.b); ctx.stroke(); ctx.setLineDash([]);
   const dot = (y, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(sx), Y(y), 6, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); };
   if (c.showDate) dot(sd, '#1E88E5'); dot(se, se >= 0 ? '#10B981' : '#EF4444');
